@@ -1,0 +1,334 @@
+{% extends "user/user_index.html" %}
+
+{% block content %}
+
+<style>
+    /* ── SEARCH HERO ── */
+    .search-hero {
+        background: linear-gradient(135deg, #fdf0e0 0%, #fce8d2 50%, #f9dfc6 100%);
+        padding: 60px 0 50px;
+        position: relative; overflow: hidden;
+    }
+    .search-hero::before {
+        content: ''; position: absolute; inset: 0;
+        background-image: radial-gradient(circle, rgba(107,79,58,0.06) 1px, transparent 1px);
+        background-size: 30px 30px; pointer-events: none;
+    }
+    .sh-glow {
+        position: absolute; top: -80px; right: -80px;
+        width: 480px; height: 480px;
+        background: radial-gradient(circle, rgba(232,149,74,0.13) 0%, transparent 68%);
+        border-radius: 50%; pointer-events: none;
+    }
+    .search-hero .ci {
+        max-width: 1300px; margin: 0 auto; padding: 0 28px;
+        position: relative; z-index: 1;
+    }
+    .sh-label { font-size: 12.5px; text-transform: uppercase; letter-spacing: 2px; color: var(--amber); font-weight: 600; margin-bottom: 10px; }
+    .sh-title { font-family: 'Playfair Display', serif; font-size: 2.8rem; font-weight: 700; color: var(--charcoal); line-height: 1.2; margin-bottom: 10px; }
+    .sh-title span { color: var(--amber); }
+    .sh-sub { font-size: 16px; color: var(--muted); line-height: 1.65; margin-bottom: 36px; }
+
+    /* ── FILTER CARD ── */
+    .filter-card {
+        background: white; border-radius: 16px;
+        border: 1px solid var(--border);
+        padding: 28px 32px;
+        box-shadow: var(--shadow-lg);
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr auto;
+        gap: 14px;
+        align-items: end;
+    }
+    .filter-group label {
+        display: block; font-size: 12.5px; font-weight: 600;
+        color: var(--charcoal); margin-bottom: 7px;
+        text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .filter-group select,
+    .filter-group input {
+        width: 100%; padding: 11px 14px;
+        border: 1.5px solid var(--border); border-radius: 9px;
+        font-family: 'DM Sans', sans-serif; font-size: 14.5px;
+        color: var(--charcoal); background: var(--warm-white);
+        outline: none; transition: border-color .2s, box-shadow .2s;
+        appearance: none;
+    }
+    .filter-group select:focus,
+    .filter-group input:focus {
+        border-color: var(--amber);
+        box-shadow: 0 0 0 3px rgba(232,149,74,0.13);
+        background: white;
+    }
+    .filter-group input::placeholder { color: #b8a898; }
+    .btn-search {
+        background: var(--amber); color: white;
+        border: none; padding: 12px 28px;
+        border-radius: 9px; font-family: 'DM Sans', sans-serif;
+        font-size: 15px; font-weight: 700; cursor: pointer;
+        transition: all .25s; white-space: nowrap;
+        box-shadow: 0 4px 14px rgba(232,149,74,0.35);
+        display: flex; align-items: center; gap: 8px;
+    }
+    .btn-search:hover {
+        background: var(--amber-dark); transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(232,149,74,0.4);
+    }
+
+    /* ── RESULTS SECTION ── */
+    .results-section { padding: 60px 0 80px; background: var(--warm-white); }
+    .results-section .ci { max-width: 1300px; margin: 0 auto; padding: 0 28px; }
+    .results-header {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-bottom: 32px;
+    }
+    .results-count { font-size: 15px; color: var(--muted); }
+    .results-count strong { color: var(--charcoal); font-weight: 700; }
+
+    /* ── PET CARDS ── */
+    .pets-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+
+    .pet-card {
+        background: white; border-radius: 18px;
+        border: 1px solid var(--border); overflow: hidden;
+        display: flex; flex-direction: column;
+        transition: transform .3s, box-shadow .3s;
+        position: relative;
+    }
+    .pet-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+
+    /* Wishlist heart */
+    .wishlist-btn {
+        position: absolute; top: 14px; right: 14px; z-index: 2;
+        width: 36px; height: 36px; border-radius: 50%;
+        background: white; border: 1px solid var(--border);
+        display: flex; align-items: center; justify-content: center;
+        text-decoration: none; font-size: 16px;
+        box-shadow: var(--shadow); transition: all .2s;
+    }
+    .wishlist-btn:hover { background: #fdf0f0; border-color: #e07070; transform: scale(1.1); }
+
+    /* Pet image */
+    .pet-img-wrap { position: relative; height: 220px; overflow: hidden; }
+    .pet-img-wrap img {
+        width: 100%; height: 100%; object-fit: cover; display: block;
+        transition: transform .4s;
+    }
+    .pet-card:hover .pet-img-wrap img { transform: scale(1.05); }
+    .pet-img-placeholder {
+        width: 100%; height: 100%;
+        background: linear-gradient(135deg, #fde8c8, #f5c898, #e8a870);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 56px;
+    }
+
+    /* Status badge */
+    .pet-status {
+        position: absolute; bottom: 12px; left: 14px;
+        background: white; border-radius: 100px;
+        padding: 4px 12px; font-size: 12px; font-weight: 700;
+        display: flex; align-items: center; gap: 5px;
+        box-shadow: var(--shadow);
+    }
+    .pet-status.available { color: var(--sage); border: 1px solid var(--sage-light); }
+    .pet-status .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sage); }
+
+    /* Card body */
+    .pet-card-body { padding: 22px 22px 0; flex: 1; }
+    .pet-category {
+        font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.5px;
+        color: var(--amber); font-weight: 600; margin-bottom: 6px;
+    }
+    .pet-card-body h4 {
+        font-family: 'Playfair Display', serif; font-size: 1.25rem;
+        font-weight: 600; color: var(--charcoal); margin-bottom: 12px;
+    }
+    .pet-details { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
+    .pet-detail-row { display: flex; align-items: center; gap: 9px; font-size: 14px; color: var(--muted); }
+    .pet-detail-row i { color: var(--amber); font-size: 13px; width: 14px; }
+    .pet-detail-row strong { color: var(--charcoal); font-weight: 600; }
+
+    /* Price tag */
+    .pet-price {
+        display: inline-flex; align-items: center; gap: 5px;
+        background: #fef3e8; color: var(--amber-dark);
+        border: 1px solid rgba(232,149,74,0.25);
+        padding: 5px 14px; border-radius: 100px;
+        font-size: 14px; font-weight: 700; margin-bottom: 4px;
+    }
+
+    .pet-card-footer { padding: 16px 22px 22px; }
+    .btn-view {
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        width: 100%; padding: 12px; border-radius: 9px;
+        text-decoration: none; font-size: 14px; font-weight: 700;
+        background: var(--amber); color: white;
+        transition: all .2s; box-shadow: 0 3px 12px rgba(232,149,74,0.3);
+    }
+    .btn-view:hover { background: var(--amber-dark); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(232,149,74,0.38); }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center; padding: 80px 20px;
+        background: white; border-radius: 18px; border: 1px solid var(--border);
+    }
+    .empty-state .empty-icon { font-size: 64px; margin-bottom: 20px; opacity: .5; }
+    .empty-state h4 { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--charcoal); margin-bottom: 10px; }
+    .empty-state p { font-size: 15px; color: var(--muted); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1100px) { .pets-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 860px) {
+        .filter-card { grid-template-columns: 1fr 1fr; }
+        .btn-search { justify-content: center; }
+    }
+    @media (max-width: 580px) {
+        .filter-card { grid-template-columns: 1fr; padding: 20px; }
+        .pets-grid { grid-template-columns: 1fr; }
+        .sh-title { font-size: 2rem; }
+        .results-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+    }
+</style>
+
+<!-- ── SEARCH HERO ── -->
+<section class="search-hero">
+    <div class="sh-glow"></div>
+    <div class="ci">
+        <p class="sh-label">🐾 Find Your Companion</p>
+        <h1 class="sh-title">Browse <span>Available Pets</span></h1>
+        <p class="sh-sub">Search by type, breed, and age to find the perfect pet waiting for a loving home.</p>
+
+        <!-- Filter Form -->
+        <form method="GET">
+            <div class="filter-card">
+                <div class="filter-group">
+                    <label>Pet Type</label>
+                    <select name="category">
+                        <option value="">All Types</option>
+                        {% for c in categories %}
+                        <option value="{{ c.id }}" {% if request.GET.category == c.id|stringformat:"s" %}selected{% endif %}>
+                            {{ c.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Breed</label>
+                    <input type="text" name="breed" placeholder="e.g. Labrador"
+                           value="{{ request.GET.breed }}">
+                </div>
+
+                <div class="filter-group">
+                    <label>Min Age (yrs)</label>
+                    <input type="number" name="min_age" placeholder="0" min="0"
+                           value="{{ request.GET.min_age }}">
+                </div>
+
+                <div class="filter-group">
+                    <label>Max Age (yrs)</label>
+                    <input type="number" name="max_age" placeholder="20" min="0"
+                           value="{{ request.GET.max_age }}">
+                </div>
+
+                <button type="submit" class="btn-search">
+                    <i class="fas fa-search"></i> Search
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- ── RESULTS ── -->
+<section class="results-section">
+    <div class="ci">
+        <div class="results-header">
+            <div>
+                <p class="sh-label" style="margin-bottom:6px;">Results</p>
+                <h2 style="font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;color:var(--charcoal);">
+                    Available <span style="color:var(--amber);">Pets</span>
+                </h2>
+            </div>
+            <p class="results-count">
+                Showing <strong>{{ pets|length }}</strong> pet{{ pets|length|pluralize }} found
+            </p>
+        </div>
+
+        <div class="pets-grid">
+            {% for pet in pets %}
+            <div class="pet-card">
+
+                <!-- Wishlist heart -->
+                <a href="{% url 'pet_add_to_wishlist' pet.id %}" class="wishlist-btn" title="Add to Wishlist">❤️</a>
+
+                <!-- Image -->
+                <div class="pet-img-wrap">
+                    {% if pet.images.first %}
+                        <img src="{{ pet.images.first.image.url }}" alt="{{ pet.name }}">
+                    {% else %}
+                        <div class="pet-img-placeholder">🐾</div>
+                    {% endif %}
+                    
+                    <div class="pet-status available">
+                      {% if pet.is_adopted %}
+                    <span class="status-pill adopted">
+                        <span class="status-dot red"></span> Already Adopted
+                    </span>
+                    {% else %}
+                    <span class="status-pill available">
+                        <span class="status-dot green"></span> Available for Adoption
+                    </span>
+                    {% endif %}
+                    </div>
+                </div>
+
+                <!-- Body -->
+                <div class="pet-card-body">
+                    <p class="pet-category">{{ pet.category.name }}</p>
+                    <h4>{{ pet.name }}</h4>
+                    <div class="pet-details">
+                        <div class="pet-detail-row">
+                            <i class="fas fa-dna"></i>
+                            <span><strong>Breed:</strong> {{ pet.breed }}</span>
+                        </div>
+                        <div class="pet-detail-row">
+                            <i class="fas fa-birthday-cake"></i>
+                            <span><strong>Age:</strong> {{ pet.age }} year{{ pet.age|pluralize }}</span>
+                        </div>
+                        {% if pet.vaccinated %}
+                        <div class="pet-detail-row">
+                            <i class="fas fa-syringe"></i>
+                            <span style="color:var(--sage);font-weight:600;">Vaccinated ✓</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% if pet.price %}
+                    <div class="pet-price">
+                        <i class="fas fa-tag" style="font-size:12px;"></i>
+                        ₹{{ pet.price }}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Footer -->
+                <div class="pet-card-footer">
+                    <a href="{% url 'pet_detail' pet.id %}" class="btn-view">
+                        <i class="fas fa-eye"></i> View Details
+                    </a>
+                </div>
+
+            </div>
+            {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon">🐾</div>
+                <h4>No Pets Found</h4>
+                <p>Try adjusting your filters — your perfect companion might be waiting with different criteria.</p>
+            </div>
+            {% endfor %}
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}

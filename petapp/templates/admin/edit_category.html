@@ -1,0 +1,297 @@
+{% extends "admin/admin_index.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <div style="max-width: 600px; margin: 0 auto;">
+            <!-- Page Header -->
+            <div style="margin-bottom: 32px;">
+                <a href="{% url 'category_list' %}" 
+                   style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px;
+                          background: white; border: 1px solid var(--border); border-radius: 8px;
+                          color: var(--charcoal); text-decoration: none; font-size: 13px; font-weight: 500;
+                          transition: all 0.2s; margin-bottom: 24px;">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Categories
+                </a>
+                <div style="text-align: center;">
+                    <p class="dash-section-label">Category Management</p>
+                    <h2 class="dash-section-title" style="margin-bottom: 10px;">Edit <span>Category</span></h2>
+                    <p style="color: var(--muted); font-size: 14px;">
+                        Update category name and manage product organization
+                    </p>
+                </div>
+            </div>
+
+            <!-- Edit Category Card -->
+            <div style="background: white; border-radius: 24px; border: 1px solid var(--border); 
+                        box-shadow: var(--shadow); overflow: hidden;">
+                
+                <div style="padding: 32px 28px;">
+                    <form method="POST" id="editCategoryForm">
+                        {% csrf_token %}
+
+                        <!-- Category Name Input -->
+                        <div style="margin-bottom: 28px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                <i class="fas fa-tag" style="color: var(--amber); margin-right: 8px;"></i>
+                                Category Name *
+                            </label>
+                            <input type="text" name="name" id="categoryName" 
+                                   value="{{ category.name }}"
+                                   placeholder="Enter category name (e.g., Dog Food, Cat Toys, Accessories)"
+                                   style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                          border-radius: 12px; font-size: 14px; transition: all 0.2s;
+                                          font-family: 'DM Sans', sans-serif;"
+                                   required>
+                            <small style="color: var(--muted); font-size: 12px; margin-top: 6px; display: block;">
+                                <i class="fas fa-info-circle"></i> Category names should be unique and descriptive
+                            </small>
+                        </div>
+
+                        <!-- Category Info Card -->
+                        <div style="margin-bottom: 28px; padding: 16px; background: var(--cream); 
+                                    border-radius: 12px;">
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                                <i class="fas fa-folder" style="color: var(--amber); font-size: 20px;"></i>
+                                <strong style="color: var(--charcoal);">Category Information</strong>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                <div>
+                                    <div style="color: var(--muted); font-size: 11px;">Current Name</div>
+                                    <div style="color: var(--charcoal); font-size: 14px; font-weight: 500;">
+                                        {{ category.name }}
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="color: var(--muted); font-size: 11px;">Created</div>
+                                    <div style="color: var(--charcoal); font-size: 14px; font-weight: 500;">
+                                        {{ category.created_at|date:"d M Y"|default:"Recently" }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Preview Section -->
+                        <div style="margin-bottom: 28px; padding: 16px; background: var(--cream); 
+                                    border-radius: 12px;">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+                                <i class="fas fa-eye" style="color: var(--amber);"></i>
+                                <strong style="color: var(--charcoal); font-size: 13px;">Preview:</strong>
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 10px;">
+                                <span style="background: var(--amber); color: white; padding: 4px 12px; 
+                                            border-radius: 20px; font-size: 12px;">
+                                    Updated Category
+                                </span>
+                                <span id="previewName" style="color: var(--muted); font-size: 14px;">
+                                    {{ category.name }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Update Button -->
+                        <button type="submit" id="updateBtn"
+                                style="width: 100%; padding: 14px; background: var(--amber); color: white;
+                                       border: none; border-radius: 12px; font-weight: 600; font-size: 15px;
+                                       font-family: 'DM Sans', sans-serif; cursor: pointer;
+                                       transition: all 0.2s; box-shadow: 0 4px 12px rgba(232,149,74,0.3);">
+                            <i class="fas fa-save" style="margin-right: 8px;"></i>
+                            Update Category
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Warning Note -->
+                <div style="border-top: 1px solid var(--border); padding: 20px 28px; background: var(--cream);">
+                    <div style="display: flex; align-items: flex-start; gap: 12px;">
+                        <i class="fas fa-exclamation-triangle" style="color: var(--warning); font-size: 18px;"></i>
+                        <div>
+                            <p style="color: var(--charcoal); font-size: 13px; margin: 0 0 8px 0;">
+                                <strong>Note:</strong>
+                            </p>
+                            <ul style="margin: 0; padding-left: 20px; color: var(--muted); font-size: 12px;">
+                                <li>Changing the category name will update it for all products in this category</li>
+                                <li>The category name should be unique to avoid confusion</li>
+                                <li>Use clear, descriptive names that help users find products easily</li>
+                                <li>You can also delete this category from the categories list</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div style="margin-top: 24px; display: flex; justify-content: center; gap: 16px;">
+                <a href="{% url 'category_list' %}" 
+                   style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+                          background: white; border: 1px solid var(--border); border-radius: 10px;
+                          color: var(--charcoal); text-decoration: none; font-size: 14px; font-weight: 500;
+                          transition: all 0.2s;">
+                    <i class="fas fa-list"></i>
+                    View All Categories
+                </a>
+                <a href="{% url 'add_category' %}" 
+                   style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+                          background: white; border: 1px solid var(--border); border-radius: 10px;
+                          color: var(--charcoal); text-decoration: none; font-size: 14px; font-weight: 500;
+                          transition: all 0.2s;">
+                    <i class="fas fa-plus-circle"></i>
+                    Add New Category
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Input focus styles */
+    input:focus {
+        border-color: var(--amber) !important;
+        box-shadow: 0 0 0 3px rgba(232,149,74,0.1);
+        outline: none;
+    }
+    
+    /* Button hover effect */
+    #updateBtn:hover {
+        background: var(--amber-dark) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(232,149,74,0.4);
+    }
+    
+    /* Quick action buttons hover */
+    a[href*="category_list"]:hover,
+    a[href*="add_category"]:hover {
+        background: var(--cream) !important;
+        transform: translateY(-2px);
+        border-color: var(--amber) !important;
+    }
+    
+    /* Back button hover */
+    a[href*="category_list"]:hover {
+        background: var(--cream) !important;
+        transform: translateY(-2px);
+        border-color: var(--amber) !important;
+    }
+    
+    /* Loading animation */
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .loading {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid var(--amber);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 8px;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 640px) {
+        .ci > div > div {
+            padding: 0 16px;
+        }
+        
+        .quick-actions {
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .quick-actions a {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .category-info {
+            grid-template-columns: 1fr !important;
+            gap: 8px;
+        }
+    }
+</style>
+
+<script>
+    // Real-time preview
+    document.addEventListener('DOMContentLoaded', function() {
+        const categoryInput = document.getElementById('categoryName');
+        const previewSpan = document.getElementById('previewName');
+        const originalName = categoryInput.value;
+        
+        if (categoryInput && previewSpan) {
+            categoryInput.addEventListener('input', function() {
+                const value = this.value.trim();
+                if (value) {
+                    previewSpan.textContent = value;
+                    previewSpan.style.color = 'var(--charcoal)';
+                    previewSpan.style.fontWeight = '500';
+                } else {
+                    previewSpan.textContent = 'Category name will appear here';
+                    previewSpan.style.color = 'var(--muted)';
+                    previewSpan.style.fontWeight = 'normal';
+                }
+            });
+        }
+        
+        // Form validation and loading state
+        const form = document.getElementById('editCategoryForm');
+        const updateBtn = document.getElementById('updateBtn');
+        
+        if (form && updateBtn) {
+            form.addEventListener('submit', function(e) {
+                const categoryName = categoryInput.value.trim();
+                
+                // Validate category name
+                if (!categoryName) {
+                    e.preventDefault();
+                    alert('Please enter a category name');
+                    categoryInput.focus();
+                    return false;
+                }
+                
+                if (categoryName.length < 2) {
+                    e.preventDefault();
+                    alert('Category name must be at least 2 characters long');
+                    categoryInput.focus();
+                    return false;
+                }
+                
+                if (categoryName.length > 50) {
+                    e.preventDefault();
+                    alert('Category name must be less than 50 characters');
+                    categoryInput.focus();
+                    return false;
+                }
+                
+                // Check if name was actually changed
+                if (categoryName === originalName) {
+                    const confirmUpdate = confirm('You haven\'t changed the category name. Do you still want to update?');
+                    if (!confirmUpdate) {
+                        e.preventDefault();
+                        return false;
+                    }
+                }
+                
+                // Add loading state
+                const originalText = updateBtn.innerHTML;
+                updateBtn.innerHTML = '<span class="loading"></span> Updating Category...';
+                updateBtn.disabled = true;
+                
+                return true;
+            });
+        }
+        
+        // Auto-focus on input
+        if (categoryInput) {
+            categoryInput.focus();
+            categoryInput.setSelectionRange(categoryInput.value.length, categoryInput.value.length);
+        }
+    });
+</script>
+
+{% endblock %}

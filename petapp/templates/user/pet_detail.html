@@ -1,0 +1,466 @@
+{% extends "user/user_index.html" %}
+
+{% block content %}
+
+<style>
+    /* ── PAGE HERO STRIP ── */
+    .detail-hero {
+        background: linear-gradient(135deg, #fdf0e0 0%, #fce8d2 50%, #f9dfc6 100%);
+        padding: 36px 0 28px; position: relative; overflow: hidden;
+        border-bottom: 1px solid var(--border);
+    }
+    .detail-hero::before {
+        content: ''; position: absolute; inset: 0;
+        background-image: radial-gradient(circle, rgba(107,79,58,0.05) 1px, transparent 1px);
+        background-size: 28px 28px; pointer-events: none;
+    }
+    .detail-hero .ci { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .breadcrumb-nav { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    .breadcrumb-nav a { color: var(--amber); text-decoration: none; font-weight: 500; transition: color .2s; }
+    .breadcrumb-nav a:hover { color: var(--amber-dark); }
+    .breadcrumb-nav span { color: var(--muted); }
+    .breadcrumb-nav .current { color: var(--charcoal); font-weight: 600; }
+    .detail-hero h1 { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--charcoal); }
+    .detail-hero h1 span { color: var(--amber); }
+
+    /* ── MAIN LAYOUT ── */
+    .detail-section { padding: 60px 0 80px; background: var(--warm-white); }
+    .detail-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: start; }
+
+    /* ── GALLERY ── */
+    .main-img-wrap {
+        border-radius: 20px; overflow: hidden; position: relative;
+        height: 420px; box-shadow: var(--shadow-lg);
+        background: linear-gradient(135deg, #fde8c8, #e8a870);
+    }
+    .main-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: none; }
+    .main-img-wrap img.active { display: block; }
+    .main-img-placeholder { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 80px; color: var(--muted); background: var(--cream); }
+
+    /* Carousel arrows */
+    .carousel-btn {
+        position: absolute; top: 50%; transform: translateY(-50%);
+        background: rgba(255,255,255,0.92); border: 1px solid var(--border);
+        color: var(--charcoal); width: 42px; height: 42px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        cursor: pointer; font-size: 15px; z-index: 10;
+        transition: all .2s; box-shadow: var(--shadow);
+    }
+    .carousel-btn:hover { background: var(--amber); color: white; border-color: var(--amber); transform: translateY(-50%) scale(1.05); }
+    .carousel-btn.prev { left: 14px; }
+    .carousel-btn.next { right: 14px; }
+
+    /* Slide counter */
+    .slide-counter {
+        position: absolute; bottom: 14px; right: 16px;
+        background: rgba(0,0,0,0.65); color: white;
+        font-size: 12px; font-weight: 600; padding: 4px 12px;
+        border-radius: 100px; backdrop-filter: blur(4px);
+        z-index: 10;
+    }
+
+    /* Thumbnail strip */
+    .thumb-strip { display: flex; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+    .thumb {
+        width: 72px; height: 72px; border-radius: 10px; overflow: hidden;
+        cursor: pointer; border: 2px solid transparent;
+        transition: border-color .2s, transform .2s;
+        flex-shrink: 0;
+    }
+    .thumb:hover { transform: scale(1.05); }
+    .thumb.active { border-color: var(--amber); box-shadow: 0 2px 8px rgba(232,149,74,0.3); }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* ── INFO PANEL ── */
+    .pet-category-badge {
+        display: inline-flex; align-items: center; gap: 7px;
+        background: #fef3e8; color: var(--amber-dark);
+        border: 1px solid rgba(232,149,74,0.25);
+        font-size: 12.5px; font-weight: 700; text-transform: uppercase;
+        letter-spacing: 1px; padding: 5px 14px; border-radius: 100px;
+        margin-bottom: 14px;
+    }
+    .pet-name {
+        font-family: 'Playfair Display', serif; font-size: 2.6rem;
+        font-weight: 700; color: var(--charcoal); line-height: 1.15; margin-bottom: 14px;
+    }
+
+    /* Status pill */
+    .status-row { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+    .status-pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 6px 16px; border-radius: 100px;
+        font-size: 13px; font-weight: 700;
+    }
+    .status-pill.available { background: #eef6ef; color: var(--sage); border: 1px solid var(--sage-light); }
+    .status-pill.adopted   { background: #fdf0f0; color: #c05050;  border: 1px solid #e8b0b0; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .status-dot.green { background: var(--sage); }
+    .status-dot.red   { background: #c05050; }
+
+    /* Price */
+    .price-tag {
+        display: inline-flex; align-items: center; gap: 8px;
+        font-family: 'Playfair Display', serif; font-size: 1.8rem;
+        font-weight: 700; color: var(--charcoal); margin-bottom: 24px;
+    }
+    .price-tag .currency { font-size: 1.1rem; color: var(--amber); }
+
+    /* Description */
+    .pet-desc {
+        font-size: 15.5px; color: var(--muted); line-height: 1.75;
+        margin-bottom: 26px; padding: 18px 20px;
+        background: var(--cream); border-radius: 12px;
+        border-left: 3px solid var(--amber);
+    }
+
+    /* Details grid */
+    .details-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 28px; }
+    .detail-chip {
+        background: white; border: 1px solid var(--border);
+        border-radius: 12px; padding: 14px 16px;
+        display: flex; align-items: flex-start; gap: 12px;
+        transition: all .2s;
+    }
+    .detail-chip:hover { border-color: var(--amber); transform: translateY(-2px); box-shadow: var(--shadow); }
+    .chip-icon {
+        width: 36px; height: 36px; border-radius: 9px;
+        background: #fef3e8; display: flex; align-items: center;
+        justify-content: center; font-size: 16px; flex-shrink: 0;
+        border: 1px solid rgba(232,149,74,0.18);
+    }
+    .chip-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 600; margin-bottom: 2px; }
+    .chip-value { font-size: 14.5px; font-weight: 600; color: var(--charcoal); }
+    .chip-value.green { color: var(--sage); }
+
+    /* Divider */
+    .info-divider { height: 1px; background: var(--border); margin: 24px 0; }
+
+    /* Action buttons */
+    .action-row { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-adopt {
+        flex: 1; min-width: 160px;
+        background: var(--amber); color: white;
+        border: none; padding: 15px 24px; border-radius: 10px;
+        font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700;
+        cursor: pointer; text-decoration: none;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        transition: all .25s; box-shadow: 0 4px 16px rgba(232,149,74,0.35);
+    }
+    .btn-adopt:hover { background: var(--amber-dark); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,149,74,0.42); }
+    .btn-adopt.disabled { opacity: 0.5; pointer-events: none; cursor: not-allowed; background: var(--muted); box-shadow: none; }
+
+    .btn-wishlist {
+        padding: 15px 22px; border-radius: 10px;
+        font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+        cursor: pointer; text-decoration: none;
+        display: flex; align-items: center; justify-content: center; gap: 8px;
+        transition: all .25s; white-space: nowrap;
+    }
+    .btn-wishlist.add {
+        background: white; color: #c05050;
+        border: 1.5px solid #e0a0a0;
+    }
+    .btn-wishlist.add:hover { background: #fdf0f0; border-color: #c05050; transform: translateY(-2px); }
+    .btn-wishlist.remove {
+        background: #fdf0f0; color: #c05050;
+        border: 1.5px solid #e0a0a0;
+    }
+    .btn-wishlist.remove:hover { background: #fce4e4; transform: translateY(-2px); }
+
+    /* Messages styling */
+    .msg-alert {
+        background: #fff8ec; border: 1px solid #f5c478; border-radius: 8px;
+        padding: 12px 18px; margin-bottom: 20px; display: flex;
+        justify-content: space-between; align-items: center; font-size: 14px;
+        color: var(--brown);
+    }
+    .msg-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
+
+    /* Shared */
+    .ci { max-width: 1300px; margin: 0 auto; padding: 0 28px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 900px) {
+        .detail-grid { grid-template-columns: 1fr; gap: 36px; }
+        .main-img-wrap { height: 320px; }
+    }
+    @media (max-width: 640px) {
+        .pet-name { font-size: 2rem; }
+        .details-grid { grid-template-columns: 1fr; }
+        .action-row { flex-direction: column; }
+        .btn-adopt, .btn-wishlist { min-width: unset; width: 100%; justify-content: center; }
+        .thumb { width: 60px; height: 60px; }
+        .detail-hero .ci { flex-direction: column; align-items: flex-start; }
+    }
+</style>
+
+<!-- Django Messages -->
+{% if messages %}
+<div class="ci" style="margin-top: 20px;">
+    {% for message in messages %}
+    <div class="msg-alert">
+        <span>{{ message }}</span>
+        <button class="msg-close" onclick="this.parentElement.remove()">&times;</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- ── BREADCRUMB HERO ── -->
+<div class="detail-hero">
+    <div class="ci">
+        <nav class="breadcrumb-nav">
+            <a href="{% url 'user_index' %}"><i class="fas fa-home"></i> Home</a>
+            <span>/</span>
+            <a href="{% url 'search_pets' %}">Browse Pets</a>
+            <span>/</span>
+            <span class="current">{{ pet.name }}</span>
+        </nav>
+        <h1>Pet <span>Details</span></h1>
+    </div>
+</div>
+
+<!-- ── MAIN CONTENT ── -->
+<section class="detail-section">
+    <div class="ci">
+        <div class="detail-grid">
+
+            <!-- LEFT: Gallery -->
+            <div class="gallery-wrap">
+                <div class="main-img-wrap" id="mainImgWrap">
+
+                    {% if pet.images.all %}
+                        {% for image in pet.images.all %}
+                        <img src="{{ image.image.url }}" alt="{{ pet.name }}" class="gallery-slide {% if forloop.first %}active{% endif %}">
+                        {% endfor %}
+                    {% else %}
+                        <div class="main-img-placeholder">
+                            <div style="text-align: center;">
+                                <i class="fas fa-dog" style="font-size: 80px; color: var(--muted);"></i>
+                                <p style="margin-top: 12px; color: var(--muted);">No image available</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if pet.images.count > 1 %}
+                    <button class="carousel-btn prev" onclick="slideGallery(-1)">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <button class="carousel-btn next" onclick="slideGallery(1)">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                    <div class="slide-counter" id="slideCounter">1 / {{ pet.images.count }}</div>
+                    {% endif %}
+
+                </div>
+
+                <!-- Thumbnails -->
+                {% if pet.images.count > 1 %}
+                <div class="thumb-strip" id="thumbStrip">
+                    {% for image in pet.images.all %}
+                    <div class="thumb {% if forloop.first %}active{% endif %}"
+                         data-index="{{ forloop.counter0 }}"
+                         onclick="goToSlide(Number(this.getAttribute('data-index')))"
+                         id="thumb-{{ forloop.counter0 }}">
+                        <img src="{{ image.image.url }}" alt="Thumb {{ forloop.counter }}">
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- RIGHT: Info -->
+            <div class="info-panel">
+
+                <div class="pet-category-badge">
+                    <i class="fas {% if pet.pet_type == 'dog' %}fa-dog{% else %}fa-cat{% endif %}"></i>
+                    {{ pet.category.name|default:"Pet" }}
+                </div>
+                <h1 class="pet-name">{{ pet.name }}</h1>
+
+                <!-- Status -->
+                <div class="status-row">
+                    {% if pet.is_adopted %}
+                    <span class="status-pill adopted">
+                        <span class="status-dot red"></span> Already Adopted
+                    </span>
+                    {% else %}
+                    <span class="status-pill available">
+                        <span class="status-dot green"></span> Available for Adoption
+                    </span>
+                    {% endif %}
+                </div>
+
+                <!-- Price (if any) -->
+                {% if pet.price %}
+                <div class="price-tag">
+                    <span class="currency">₹</span>{{ pet.price }}
+                </div>
+                {% endif %}
+
+                <!-- Description -->
+                {% if pet.description %}
+                <p class="pet-desc">
+                    <i class="fas fa-quote-left" style="color: var(--amber); margin-right: 8px;"></i>
+                    {{ pet.description }}
+                </p>
+                {% endif %}
+
+                <!-- Details chips -->
+                <div class="details-grid">
+                    <div class="detail-chip">
+                        <div class="chip-icon"><i class="fas fa-paw"></i></div>
+                        <div>
+                            <div class="chip-label">Breed</div>
+                            <div class="chip-value">{{ pet.breed|default:"Mixed Breed" }}</div>
+                        </div>
+                    </div>
+                    <div class="detail-chip">
+                        <div class="chip-icon"><i class="fas fa-birthday-cake"></i></div>
+                        <div>
+                            <div class="chip-label">Age</div>
+                            <div class="chip-value">{{ pet.age }} year{{ pet.age|pluralize }}</div>
+                        </div>
+                    </div>
+                    <div class="detail-chip">
+                        <div class="chip-icon"><i class="fas fa-venus-mars"></i></div>
+                        <div>
+                            <div class="chip-label">Gender</div>
+                            <div class="chip-value">{{ pet.get_gender_display|default:"Not specified" }}</div>
+                        </div>
+                    </div>
+                    {% if pet.food %}
+                    <div class="detail-chip">
+                        <div class="chip-icon"><i class="fas fa-utensils"></i></div>
+                        <div>
+                            <div class="chip-label">Food Preference</div>
+                            <div class="chip-value">{{ pet.food }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="detail-chip">
+                        <div class="chip-icon"><i class="fas fa-syringe"></i></div>
+                        <div>
+                            <div class="chip-label">Vaccinated</div>
+                            <div class="chip-value {% if pet.vaccinated %}green{% endif %}">
+                                {% if pet.vaccinated %}
+                                    <i class="fas fa-check-circle"></i> Yes
+                                {% else %}
+                                    <i class="fas fa-times-circle"></i> No
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% if pet.vaccination %}
+                    <div class="detail-chip">
+                        <div class="chip-icon"><i class="fas fa-file-medical"></i></div>
+                        <div>
+                            <div class="chip-label">Vaccination Details</div>
+                            <div class="chip-value">{{ pet.vaccination }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if pet.vaccination_date %}
+                    <div class="detail-chip">
+                        <div class="chip-icon"><i class="fas fa-calendar-check"></i></div>
+                        <div>
+                            <div class="chip-label">Last Vaccination</div>
+                            <div class="chip-value">{{ pet.vaccination_date|date:"F d, Y" }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                    {% if pet.health_status %}
+                    <div class="detail-chip">
+                        <div class="chip-icon"><i class="fas fa-heartbeat"></i></div>
+                        <div>
+                            <div class="chip-label">Health Status</div>
+                            <div class="chip-value green">{{ pet.health_status }}</div>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div class="info-divider"></div>
+
+                <!-- Action buttons -->
+                <div class="action-row">
+                    {% if pet.is_adopted %}
+                    <a href="#" class="btn-adopt disabled" onclick="return false;">
+                        <i class="fas fa-heart-broken"></i> Already Adopted
+                    </a>
+                    {% else %}
+                    <a href="{% url 'adopt_pet' pet.id %}" class="btn-adopt">
+                        <i class="fas fa-home"></i> Adopt This Pet
+                    </a>
+                    {% endif %}
+
+                    {% if is_favorite %}
+                    <a href="{% url 'pet_remove_from_wishlist' pet.id %}" class="btn-wishlist remove" onclick="return confirm('Remove this pet from your wishlist?')">
+                        <i class="fas fa-heart-broken"></i> Remove from Wishlist
+                    </a>
+                    {% else %}
+                    <a href="{% url 'pet_add_to_wishlist' pet.id %}" class="btn-wishlist add">
+                        <i class="far fa-heart"></i> Add to Wishlist
+                    </a>
+                    {% endif %}
+                </div>
+
+                <!-- Additional Info -->
+                <div style="margin-top: 24px; padding: 16px; background: var(--cream); border-radius: 12px;">
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-info-circle" style="color: var(--amber); font-size: 20px;"></i>
+                        <div>
+                            <p style="margin: 0; color: var(--charcoal); font-size: 13px;">
+                                <strong>Adoption Process:</strong> Submit an adoption request and our team will contact you within 24-48 hours to schedule a meet-and-greet.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.gallery-slide');
+    const total = slides.length;
+
+    function goToSlide(index) {
+        if (total === 0) return;
+        slides[currentSlide].classList.remove('active');
+        const prevThumb = document.getElementById('thumb-' + currentSlide);
+        if (prevThumb) prevThumb.classList.remove('active');
+        
+        currentSlide = (index + total) % total;
+        slides[currentSlide].classList.add('active');
+        
+        const newThumb = document.getElementById('thumb-' + currentSlide);
+        if (newThumb) newThumb.classList.add('active');
+        
+        const counter = document.getElementById('slideCounter');
+        if (counter) counter.textContent = (currentSlide + 1) + ' / ' + total;
+    }
+
+    function slideGallery(dir) {
+        if (total > 0) goToSlide(currentSlide + dir);
+    }
+    
+    // Keyboard navigation
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'ArrowLeft' && total > 0) {
+            slideGallery(-1);
+        } else if (e.key === 'ArrowRight' && total > 0) {
+            slideGallery(1);
+        }
+    });
+    
+    // Auto-scroll to top on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+</script>
+
+{% endblock %}

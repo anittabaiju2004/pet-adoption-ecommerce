@@ -1,0 +1,469 @@
+{% extends "admin/admin_index.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <!-- Page Header -->
+        <div style="text-align: center; margin-bottom: 40px;">
+            <p class="dash-section-label">Product Management</p>
+            <h2 class="dash-section-title" style="margin-bottom: 10px;">Manage <span>Products</span></h2>
+            <p style="color: var(--muted); font-size: 14px;">
+                View, edit, and manage all products in your store
+            </p>
+        </div>
+
+        <!-- Add Product Button -->
+        <div style="margin-bottom: 24px;">
+            <a href="{% url 'add_product' %}" 
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px;
+                      background: var(--amber); color: white; text-decoration: none; border-radius: 12px;
+                      font-weight: 600; transition: all 0.2s; box-shadow: 0 4px 12px rgba(232,149,74,0.3);">
+                <i class="fas fa-plus-circle"></i>
+                Add New Product
+            </a>
+        </div>
+
+        <!-- Search Section -->
+        <div style="background: white; border-radius: 24px; border: 1px solid var(--border); 
+                    box-shadow: var(--shadow); overflow: hidden; margin-bottom: 32px;">
+            <div style="padding: 20px 28px; background: var(--cream); border-bottom: 1px solid var(--border);">
+                <h5 style="margin: 0; font-family: 'Playfair Display', serif; color: var(--charcoal);">
+                    <i class="fas fa-search" style="color: var(--amber); margin-right: 10px;"></i>
+                    Search & Filter Products
+                </h5>
+            </div>
+            <div style="padding: 24px 28px;">
+                <form method="GET" id="searchForm">
+                    <div style="display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px;">
+                        <div>
+                            <input type="text" name="search" value="{{ search_query }}" 
+                                   placeholder="Search by product name..."
+                                   style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                          border-radius: 12px; font-size: 14px;">
+                        </div>
+                        <div>
+                            <select name="category" style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                                           border-radius: 12px; font-size: 14px;">
+                                <option value="">All Categories</option>
+                                {% for c in categories %}
+                                <option value="{{ c.id }}" {% if category_filter == c.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ c.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div>
+                            <button type="submit" 
+                                    style="padding: 12px 24px; background: var(--amber); color: white;
+                                           border: none; border-radius: 12px; font-weight: 600; cursor: pointer;
+                                           transition: all 0.2s;">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Products Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 28px;">
+            {% for p in products %}
+            <div style="background: white; border-radius: 20px; border: 1px solid var(--border); 
+                        overflow: hidden; transition: all 0.3s; box-shadow: var(--shadow);">
+                
+                <!-- Image Slider -->
+                <div style="position: relative; overflow: hidden; height: 230px; background: var(--cream);">
+                    <div id="carousel-{{ p.id }}" style="height: 100%; position: relative;">
+                        <div style="height: 100%;">
+                            {% for img in p.images.all %}
+                            <div class="carousel-slide {% if forloop.first %}active{% endif %}" data-index="{{ forloop.counter0 }}" 
+                                 style="height: 100%;">
+                                <img src="{{ img.image.url }}" alt="{{ p.name }}"
+                                     style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;"
+                                     onclick="openFullImage('{{ img.image.url|escapejs }}')">
+                            </div>
+                            {% endfor %}
+                        </div>
+                        
+                        {% if p.images.count > 1 %}
+                        <button class="carousel-prev" onclick="changeSlide('carousel-{{ p.id|escapejs }}', -1)"
+                                style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+                                       background: rgba(0,0,0,0.6); border: none; width: 32px; height: 32px;
+                                       border-radius: 50%; cursor: pointer; display: flex; align-items: center;
+                                       justify-content: center; color: white; transition: all 0.2s;">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <button class="carousel-next" onclick="changeSlide('carousel-{{ p.id|escapejs }}', 1)"
+                                style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+                                       background: rgba(0,0,0,0.6); border: none; width: 32px; height: 32px;
+                                       border-radius: 50%; cursor: pointer; display: flex; align-items: center;
+                                       justify-content: center; color: white; transition: all 0.2s;">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                        
+                        <!-- Image Indicators -->
+                        <div style="position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+                                    display: flex; gap: 8px; z-index: 5;">
+                            {% for img in p.images.all %}
+                            <div class="carousel-dot {% if forloop.first %}active{% endif %}" data-slide="{{ forloop.counter0 }}" 
+                                 onclick="goToSlide('carousel-{{ p.id|escapejs }}', parseInt('{{ forloop.counter0 }}'))"
+                                 style="width: 8px; height: 8px; border-radius: 50%;
+                                        cursor: pointer; transition: all 0.2s;"></div>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Stock Badge -->
+                    <div style="position: absolute; top: 12px; right: 12px; z-index: 10;">
+                        {% if p.quantity == 0 %}
+                        <div style="background: var(--danger); color: white; padding: 4px 10px; 
+                                    border-radius: 20px; font-size: 11px; font-weight: 600;">
+                            <i class="fas fa-ban"></i> Out of Stock
+                        </div>
+                        {% elif p.quantity <= 5 %}
+                        <div style="background: #f39c12; color: white; padding: 4px 10px; 
+                                    border-radius: 20px; font-size: 11px; font-weight: 600;">
+                            <i class="fas fa-exclamation-triangle"></i> Low Stock
+                        </div>
+                        {% else %}
+                        <div style="background: var(--sage); color: white; padding: 4px 10px; 
+                                    border-radius: 20px; font-size: 11px; font-weight: 600;">
+                            <i class="fas fa-check-circle"></i> In Stock
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <!-- Product Details -->
+                <div style="padding: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                        <h3 style="font-family: 'Playfair Display', serif; font-size: 1.2rem; 
+                                   color: var(--charcoal); margin: 0;">
+                            {{ p.name }}
+                        </h3>
+                        <div style="background: var(--amber); color: white; padding: 4px 12px; 
+                                    border-radius: 20px; font-size: 16px; font-weight: 700;">
+                            ₹{{ p.price }}
+                        </div>
+                    </div>
+                    
+                    <div style="margin-bottom: 12px;">
+                        <span style="background: var(--cream); padding: 4px 10px; border-radius: 20px;
+                                     font-size: 12px; color: var(--muted);">
+                            <i class="fas fa-tag"></i> {{ p.category.name }}
+                        </span>
+                    </div>
+                    
+                    <div style="margin-bottom: 12px;">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-cubes" style="color: var(--amber); font-size: 12px;"></i>
+                            <span style="color: var(--charcoal); font-size: 13px;">
+                                <strong>Stock:</strong> 
+                                <span class="stock-status" data-stock="{% if p.quantity == 0 %}out{% elif p.quantity <= 5 %}low{% else %}in{% endif %}">
+                                    {{ p.quantity }} units
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                    {% if p.delivery_date %}
+<div style="padding: 0 20px 20px; background: var(--cream); border-top: 1px solid var(--border);">
+    
+    <div style="display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px;">
+        
+        <i class="fas fa-truck" style="color: var(--amber);"></i>
+
+        <span>
+            <strong>Delivery Date:</strong> 
+            {{ p.delivery_date|date:"F d, Y" }}
+        </span>
+
+    </div>
+
+</div>
+{% endif %}
+                    <p style="color: var(--muted); font-size: 13px; line-height: 1.6; margin-bottom: 16px;">
+                        {{ p.description|truncatechars:100 }}
+                    </p>
+                    
+                    <!-- Action Buttons -->
+                    <div style="display: flex; gap: 12px; margin-top: 8px;">
+                        <a href="{% url 'edit_product' p.id %}" 
+                           style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+                                  padding: 10px; background: #f39c12; color: white; text-decoration: none;
+                                  border-radius: 10px; font-size: 13px; font-weight: 500; transition: all 0.2s;">
+                            <i class="fas fa-edit"></i> Edit
+                        </a>
+                        <a href="{% url 'delete_product' p.id %}" 
+                           onclick="return confirm('Are you sure you want to delete {{ p.name }}? This action cannot be undone.')"
+                           style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+                                  padding: 10px; background: var(--danger); color: white; text-decoration: none;
+                                  border-radius: 10px; font-size: 13px; font-weight: 500; transition: all 0.2s;">
+                            <i class="fas fa-trash-alt"></i> Delete
+                        </a>
+                    </div>
+                </div>
+                
+                <div style="padding: 12px 20px; background: var(--cream); border-top: 1px solid var(--border);">
+                    <small style="color: var(--muted); display: flex; align-items: center; gap: 6px;">
+                        <i class="far fa-calendar-alt"></i>
+                        Added: {{ p.created_at|date:"F d, Y" }}
+                    </small>
+                </div>
+            </div>
+            {% empty %}
+            <!-- Empty State -->
+            <div style="grid-column: 1 / -1; text-align: center; padding: 80px 20px; 
+                        background: white; border-radius: 24px; border: 1px solid var(--border);">
+                <i class="fas fa-box-open" style="font-size: 64px; color: var(--muted); margin-bottom: 20px;"></i>
+                <h3 style="color: var(--charcoal); margin-bottom: 12px;">No Products Found</h3>
+                <p style="color: var(--muted); margin-bottom: 24px;">
+                    {% if search_query or category_filter %}
+                        No products match your search criteria. Try adjusting your filters.
+                    {% else %}
+                        You haven't added any products yet. Start by adding your first product!
+                    {% endif %}
+                </p>
+                <a href="{% url 'add_product' %}" 
+                   style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px;
+                          background: var(--amber); color: white; text-decoration: none; border-radius: 12px;
+                          font-weight: 600; transition: all 0.2s;">
+                    <i class="fas fa-plus-circle"></i>
+                    Add Your First Product
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if products.has_other_pages %}
+        <div style="display: flex; justify-content: center; gap: 8px; margin-top: 48px;">
+            {% if products.has_previous %}
+                <a href="?page={{ products.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}" 
+                   style="padding: 8px 14px; background: white; border: 1px solid var(--border);
+                          border-radius: 8px; color: var(--charcoal); text-decoration: none;
+                          transition: all 0.2s;">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </a>
+            {% endif %}
+            
+            {% for i in products.paginator.page_range %}
+                {% if products.number == i %}
+                    <span style="padding: 8px 14px; background: var(--amber); color: white;
+                                 border-radius: 8px; font-weight: 600;">
+                        {{ i }}
+                    </span>
+                {% else %}
+                    <a href="?page={{ i }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}" 
+                       style="padding: 8px 14px; background: white; border: 1px solid var(--border);
+                              border-radius: 8px; color: var(--charcoal); text-decoration: none;
+                              transition: all 0.2s;">
+                        {{ i }}
+                    </a>
+                {% endif %}
+            {% endfor %}
+            
+            {% if products.has_next %}
+                <a href="?page={{ products.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if category_filter %}&category={{ category_filter }}{% endif %}" 
+                   style="padding: 8px 14px; background: white; border: 1px solid var(--border);
+                          border-radius: 8px; color: var(--charcoal); text-decoration: none;
+                          transition: all 0.2s;">
+                    Next <i class="fas fa-chevron-right"></i>
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Full Screen Image Modal -->
+<div id="imageModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                            background: rgba(0,0,0,0.95); z-index: 9999; align-items: center; 
+                            justify-content: center; cursor: pointer;">
+    <div style="position: relative; max-width: 90%; max-height: 90%;">
+        <img id="fullImage" src="" alt="Product image" 
+             style="max-width: 100%; max-height: 90vh; object-fit: contain; border-radius: 12px;">
+        <button onclick="closeFullImage()" 
+                style="position: absolute; top: -40px; right: 0; background: none; border: none; 
+                       color: white; font-size: 30px; cursor: pointer; transition: all 0.2s;">
+            &times;
+        </button>
+    </div>
+</div>
+
+<style>
+    /* Card hover effect */
+    .product-card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-lg) !important;
+        transition: all 0.3s;
+    }
+    
+    /* Button hover effects */
+    a[href*="edit_product"]:hover {
+        background: #e67e22 !important;
+        transform: translateY(-2px);
+    }
+    
+    a[href*="delete_product"]:hover {
+        background: #c0392b !important;
+        transform: translateY(-2px);
+    }
+    
+    a[href*="add_product"]:hover {
+        background: var(--amber-dark) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(232,149,74,0.4);
+    }
+    
+    /* Carousel elements visibility and styling */
+    .carousel-slide {
+        display: none;
+    }
+    .carousel-slide.active {
+        display: block;
+    }
+    .carousel-dot {
+        background: rgba(255,255,255,0.6);
+    }
+    .carousel-dot.active {
+        background: var(--amber);
+    }
+
+    /* Stock status colors */
+    .stock-status[data-stock="out"] { color: #e05555; }
+    .stock-status[data-stock="low"] { color: #f39c12; }
+    .stock-status[data-stock="in"] { color: var(--sage); }
+
+    /* Carousel button hover */
+    .carousel-prev:hover, .carousel-next:hover {
+        background: var(--amber) !important;
+        transform: translateY(-50%) scale(1.1);
+    }
+    
+    /* Carousel dots */
+    .carousel-dot:hover {
+        transform: scale(1.2);
+    }
+    
+    /* Search button hover */
+    button[type="submit"]:hover {
+        background: var(--amber-dark) !important;
+    }
+    
+    /* Pagination hover */
+    .pagination a:hover {
+        background: var(--cream) !important;
+        border-color: var(--amber) !important;
+        transform: translateY(-2px);
+    }
+    
+    /* Modal animation */
+    #imageModal {
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .filter-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .filter-grid button {
+            width: 100%;
+        }
+        
+        .product-grid {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+
+<script>
+    // Carousel functionality
+    function changeSlide(carouselId, direction) {
+        const carousel = document.getElementById(carouselId);
+        const slides = carousel.querySelectorAll('.carousel-slide');
+        const dots = carousel.querySelectorAll('.carousel-dot');
+        let currentIndex = 0;
+        
+        slides.forEach((slide, idx) => {
+            if (slide.style.display === 'block') {
+                currentIndex = idx;
+            }
+        });
+        
+        let newIndex = currentIndex + direction;
+        if (newIndex < 0) newIndex = slides.length - 1;
+        if (newIndex >= slides.length) newIndex = 0;
+        
+        goToSlide(carouselId, newIndex);
+    }
+    
+    function goToSlide(carouselId, index) {
+        const carousel = document.getElementById(carouselId);
+        const slides = carousel.querySelectorAll('.carousel-slide');
+        const dots = carousel.querySelectorAll('.carousel-dot');
+        
+        slides.forEach((slide, idx) => {
+            slide.style.display = idx === index ? 'block' : 'none';
+        });
+        
+        dots.forEach((dot, idx) => {
+            dot.style.background = idx === index ? 'var(--amber)' : 'rgba(255,255,255,0.6)';
+        });
+    }
+    
+    // Full image modal
+    function openFullImage(src) {
+        document.getElementById("imageModal").style.display = "flex";
+        document.getElementById("fullImage").src = src;
+        document.body.style.overflow = "hidden";
+    }
+    
+    function closeFullImage() {
+        document.getElementById("imageModal").style.display = "none";
+        document.body.style.overflow = "auto";
+    }
+    
+    // Close modal on click outside
+    document.getElementById("imageModal").onclick = function(event) {
+        if (event.target === this) {
+            closeFullImage();
+        }
+    }
+    
+    // Close modal on escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeFullImage();
+        }
+    });
+    
+    // Add hover effect to product cards
+    document.querySelectorAll('.product-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-6px)';
+            this.style.boxShadow = 'var(--shadow-lg)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'var(--shadow)';
+        });
+    });
+    
+    // Auto-scroll to top on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+</script>
+
+{% endblock %}

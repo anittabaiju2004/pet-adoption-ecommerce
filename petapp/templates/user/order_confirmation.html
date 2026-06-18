@@ -1,0 +1,322 @@
+{% extends 'user/user_index.html' %}
+{% load static %}
+
+{% block content %}
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <!-- Success Header -->
+        <div style="text-align: center; margin-bottom: 48px;">
+            <div style="width: 100px; height: 100px; background: #e8f5e9; border-radius: 50%; 
+                        display: inline-flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+                <i class="fas fa-check-circle" style="font-size: 50px; color: #7a9e7e;"></i>
+            </div>
+            <h1 style="font-family: 'Playfair Display', serif; font-size: 2.5rem; color: var(--charcoal); margin-bottom: 12px;">
+                Order Confirmed! 🎉
+            </h1>
+            <p style="color: var(--muted); font-size: 16px;">
+                Thank you for your purchase. Your order has been placed successfully.
+                We'll notify you once it's processed.
+            </p>
+        </div>
+
+        <!-- Order Details Card -->
+        <div style="max-width: 900px; margin: 0 auto;">
+            <div style="background: white; border-radius: 24px; border: 1px solid var(--border); 
+                        box-shadow: var(--shadow); overflow: hidden;">
+                
+                <!-- Card Header -->
+                <div style="padding: 20px 28px; background: linear-gradient(135deg, var(--charcoal) 0%, #2c3e50 100%);
+                            border-bottom: 3px solid var(--amber);">
+                    <h5 style="margin: 0; color: white; font-family: 'Playfair Display', serif;">
+                        <i class="fas fa-receipt" style="margin-right: 10px;"></i>
+                        Order Details
+                    </h5>
+                </div>
+                
+                <div style="padding: 28px;">
+                    <!-- Order Info Grid -->
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-bottom: 28px;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                                <i class="fas fa-hashtag" style="color: var(--amber); font-size: 18px;"></i>
+                                <strong style="color: var(--charcoal);">Order Number:</strong>
+                            </div>
+                            <p style="color: var(--amber); font-weight: 600; font-size: 16px; margin: 0 0 0 30px;">
+                                #{{ order.order_number }}
+                            </p>
+                        </div>
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                                <i class="far fa-calendar-alt" style="color: var(--amber); font-size: 18px;"></i>
+                                <strong style="color: var(--charcoal);">Order Date:</strong>
+                            </div>
+                            <p style="color: var(--brown); margin: 0 0 0 30px;">
+                                {{ order.created_at|date:"F d, Y" }}
+                                <span style="color: var(--muted); font-size: 13px;">at {{ order.created_at|date:"h:i A" }}</span>
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- delivery_date -->
+                    {% if order.delivery_date %}
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-bottom: 28px;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                                <i class="fas fa-truck" style="color: var(--amber); font-size: 18px;"></i>
+                                <strong style="color: var(--charcoal);">Delivery Date:</strong>
+                            </div>
+                            <p style="color: var(--brown); margin: 0 0 0 30px;">
+                                {{ order.delivery_date|date:"F d, Y" }}
+                            </p>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-bottom: 28px;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                                <i class="fas fa-credit-card" style="color: var(--amber); font-size: 18px;"></i>
+                                <strong style="color: var(--charcoal);">Payment Method:</strong>
+                            </div>
+                            <p style="margin: 0 0 0 30px; color: var(--brown);">
+                                {% if order.payment_method == 'card' %}
+                                    <i class="fas fa-credit-card" style="color: var(--amber);"></i> Credit/Debit Card
+                                {% elif order.payment_method == 'upi' %}
+                                    <i class="fas fa-mobile-alt" style="color: var(--amber);"></i> UPI
+                                {% else %}
+                                    <i class="fas fa-money-bill-wave" style="color: var(--amber);"></i> Cash on Delivery
+                                {% endif %}
+                            </p>
+                        </div>
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                                <i class="fas fa-chart-line" style="color: var(--amber); font-size: 18px;"></i>
+                                <strong style="color: var(--charcoal);">Payment Status:</strong>
+                            </div>
+                            <div style="margin-left: 30px;">
+                                {% if order.payment_status == 'completed' %}
+                                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; 
+                                            background: #e8f5e9; border-radius: 20px; color: #7a9e7e;">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span style="font-weight: 500;">Completed</span>
+                                </div>
+                                {% else %}
+                                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; 
+                                            background: #fff3e0; border-radius: 20px; color: #f39c12;">
+                                    <i class="fas fa-clock"></i>
+                                    <span style="font-weight: 500;">Pending</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-bottom: 28px;">
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                                <i class="fas fa-truck" style="color: var(--amber); font-size: 18px;"></i>
+                                <strong style="color: var(--charcoal);">Order Status:</strong>
+                            </div>
+                            <div style="margin-left: 30px;">
+                                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; 
+                                            background: #e3f2fd; border-radius: 20px; color: #2196f3;">
+                                    <i class="fas fa-spinner fa-pulse"></i>
+                                    <span style="font-weight: 500;">{{ order.get_order_status_display }}</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 8px;">
+                                <i class="fas fa-rupee-sign" style="color: var(--amber); font-size: 18px;"></i>
+                                <strong style="color: var(--charcoal);">Total Amount:</strong>
+                            </div>
+                            <p style="margin: 0 0 0 30px; font-size: 24px; font-weight: 700; color: var(--amber);">
+                                ₹{{ order.total_amount|floatformat:2 }}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <hr style="border-color: var(--border); margin: 24px 0;">
+                    
+                    <!-- Delivery Address -->
+                    <div style="margin-bottom: 28px;">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                            <i class="fas fa-map-marker-alt" style="color: var(--amber); font-size: 20px;"></i>
+                            <h6 style="margin: 0; color: var(--charcoal); font-size: 16px; font-weight: 600;">
+                                Delivery Address
+                            </h6>
+                        </div>
+                        <div style="background: var(--cream); padding: 16px; border-radius: 12px; margin-left: 32px;">
+                            <p style="margin: 0; color: var(--charcoal); line-height: 1.6;">
+                                <strong>{{ order.full_name }}</strong><br>
+                                {{ order.address }}<br>
+                                {{ order.city }}, {{ order.state }} - {{ order.pincode }}<br>
+                                <i class="fas fa-phone" style="color: var(--amber); font-size: 12px;"></i> {{ order.phone }}<br>
+                                <i class="fas fa-envelope" style="color: var(--amber); font-size: 12px;"></i> {{ order.email }}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <hr style="border-color: var(--border); margin: 24px 0;">
+                    
+                    <!-- Order Items -->
+                    <div style="margin-bottom: 28px;">
+                        <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                            <i class="fas fa-shopping-bag" style="color: var(--amber); font-size: 20px;"></i>
+                            <h6 style="margin: 0; color: var(--charcoal); font-size: 16px; font-weight: 600;">
+                                Order Items
+                            </h6>
+                        </div>
+                        <div style="overflow-x: auto; margin-left: 32px;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid var(--border);">
+                                        <th style="padding: 12px 8px; text-align: left; color: var(--muted); font-weight: 600; font-size: 13px;">Product</th>
+                                        <th style="padding: 12px 8px; text-align: center; color: var(--muted); font-weight: 600; font-size: 13px;">Quantity</th>
+                                        <th style="padding: 12px 8px; text-align: right; color: var(--muted); font-weight: 600; font-size: 13px;">Price</th>
+                                        <th style="padding: 12px 8px; text-align: right; color: var(--muted); font-weight: 600; font-size: 13px;">Subtotal</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in order_items %}
+                                    <tr style="border-bottom: 1px solid var(--border);">
+                                        <td style="padding: 12px 8px; color: var(--charcoal);">
+                                            <div style="display: flex; align-items: center; gap: 12px;">
+                                                {% if item.product.images.first %}
+                                                <img src="{{ item.product.images.first.image.url }}" 
+                                                     alt="{{ item.product.name }}"
+                                                     style="width: 40px; height: 40px; object-fit: cover; border-radius: 8px;">
+                                                {% else %}
+                                                <div style="width: 40px; height: 40px; background: var(--cream); border-radius: 8px;
+                                                            display: flex; align-items: center; justify-content: center;">
+                                                    <i class="fas fa-box" style="color: var(--muted);"></i>
+                                                </div>
+                                                {% endif %}
+                                                <span>{{ item.product.name }}</span>
+                                            </div>
+                                        </td>
+                                        <td style="padding: 12px 8px; text-align: center; color: var(--brown);">
+                                            x{{ item.quantity }}
+                                        </td>
+                                        <td style="padding: 12px 8px; text-align: right; color: var(--brown);">
+                                            ₹{{ item.price|floatformat:2 }}
+                                        </td>
+                                        <td style="padding: 12px 8px; text-align: right; font-weight: 600; color: var(--amber);">
+                                            ₹{{ item.subtotal|floatformat:2 }}
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div style="display: flex; justify-content: space-between; gap: 16px; margin-top: 32px;">
+                        <a href="{% url 'my_orders' %}" 
+                           style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px;
+                                  background: white; border: 1px solid var(--border); border-radius: 10px;
+                                  color: var(--charcoal); text-decoration: none; font-weight: 500;
+                                  transition: all 0.2s;">
+                            <i class="fas fa-list"></i>
+                            View All Orders
+                        </a>
+                        <a href="{% url 'user_product_list' %}" 
+                           style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px;
+                                  background: var(--amber); color: white; text-decoration: none; border-radius: 10px;
+                                  font-weight: 600; transition: all 0.2s;">
+                            <i class="fas fa-shopping-bag"></i>
+                            Continue Shopping
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Additional Information -->
+            <div style="margin-top: 24px; text-align: center;">
+                <div style="display: inline-flex; align-items: center; gap: 12px; padding: 12px 20px;
+                            background: var(--cream); border-radius: 12px;">
+                    <!-- <i class="fas fa-envelope" style="color: var(--amber);"></i>
+                    <span style="color: var(--muted); font-size: 13px;">
+                        A confirmation email has been sent to <strong>{{ order.email }}</strong>
+                    </span> -->
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Button hover effects */
+    a[href*="my_orders"]:hover {
+        background: var(--cream) !important;
+        transform: translateY(-2px);
+        border-color: var(--amber) !important;
+    }
+    
+    a[href*="user_product_list"]:hover {
+        background: var(--amber-dark) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(232,149,74,0.3);
+    }
+    
+    /* Animation for success icon */
+    @keyframes bounceIn {
+        0% {
+            transform: scale(0);
+            opacity: 0;
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+    
+    .success-icon {
+        animation: bounceIn 0.5s ease-out;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .order-details-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .action-buttons a {
+            width: 100%;
+            justify-content: center;
+        }
+        
+        table td, table th {
+            padding: 8px !important;
+        }
+        
+        .delivery-address {
+            margin-left: 0 !important;
+        }
+    }
+</style>
+
+<script>
+    // Add bounce animation to success icon
+    document.addEventListener('DOMContentLoaded', function() {
+        const successIcon = document.querySelector('.success-icon');
+        if (successIcon) {
+            successIcon.classList.add('success-icon');
+        }
+        
+        // Auto-scroll to top on page load
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        
+        // Optional: Track order confirmation event
+        console.log('Order confirmed: {{ order.order_number }}');
+    });
+</script>
+{% endblock %}

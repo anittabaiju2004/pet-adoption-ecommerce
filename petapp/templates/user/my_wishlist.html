@@ -1,0 +1,99 @@
+{% extends "user/user_index.html" %}
+{% load static %}
+<!-- Font Awesome CDN -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+{% block content %}
+<div class="ci">
+    <div style="padding: 60px 0;">
+
+        <!-- Header -->
+        <div style="text-align: center; margin-bottom: 40px;">
+            <p class="dash-section-label">Your Favorites</p>
+            <h2 class="dash-section-title">
+                Product <span>Wishlist</span>
+
+                {% if wishlist %}
+                <span style="background: var(--amber); color: white; padding: 4px 12px; border-radius: 30px; font-size: 14px; font-weight: 500; vertical-align: middle;">
+                    <i class="fa fa-heart" style="font-size: 12px;"></i>
+                    {{ wishlist|length }} Item{{ wishlist|length|pluralize }}
+                </span>
+                {% endif %}
+            </h2>
+        </div>
+
+        <!-- Wishlist Grid -->
+        {% if wishlist %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 25px;">
+
+            {% for item in wishlist %}
+            <div style="background: white; border-radius: 16px; box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;">
+
+                <!-- Product Image -->
+                <div style="height: 220px; overflow: hidden; background: #f5f5f5;">
+                    {% with item.product.images.first as img %}
+                        {% if img %}
+                            <img src="{{ img.image.url }}" alt="{{ item.product.name }}" style="width:100%; height:100%; object-fit:cover;">
+                        {% else %}
+                            <div style="height:100%; display:flex; align-items:center; justify-content:center; color: #aaa; font-size: 13px; flex-direction: column; gap: 8px;">
+                                <i class="fa fa-image" style="font-size: 32px; opacity: 0.3;"></i>
+                                <span>No Image Available</span>
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+                </div>
+
+                <!-- Details -->
+                <div style="padding: 15px; flex: 1; display: flex; flex-direction: column; gap: 8px;">
+                    <h3 style="margin: 0; font-size: 16px;">{{ item.product.name }}</h3>
+
+                    <p style="color: var(--muted); font-size: 13px; margin: 0; flex: 1;">
+                        {{ item.product.description|truncatechars:80 }}
+                    </p>
+
+                    <p style="margin: 4px 0; font-size: 17px;">
+                        <i class="fa fa-indian-rupee-sign" style="font-size: 13px; color: var(--muted);"></i>
+                        <strong>{{ item.product.price }}</strong>
+                    </p>
+                    
+                    <!-- Buttons -->
+                    <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 4px;">
+
+                        <!-- Buy Now -->
+                        <a href="{% url 'buy_now' item.product.id %}"
+                           style="background: var(--amber); color: white; padding: 10px; text-align: center; border-radius: 8px; text-decoration: none; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                           <i class="fa fa-bolt"></i> Buy Now
+                        </a>
+
+                        <!-- Add to Cart -->
+                        <a href="{% url 'add_to_cart' item.product.id %}"
+                           style="background: #f0f0f0; color: #333; padding: 10px; text-align: center; border-radius: 8px; text-decoration: none; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                           <i class="fa fa-cart-plus"></i> Add to Cart
+                        </a>
+
+                        <!-- Remove -->
+                        <a href="{% url 'product_remove_from_wishlist' item.product.id %}"
+                           style="border: 1px solid red; color: red; padding: 10px; text-align: center; border-radius: 8px; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                           <i class="fa fa-trash"></i> Remove
+                        </a>
+
+                    </div>
+                </div>
+
+            </div>
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+        <!-- Empty State -->
+        <div style="text-align: center; padding: 60px 20px; color: var(--muted);">
+            <i class="fa fa-heart-crack" style="font-size: 48px; margin-bottom: 16px; display: block; opacity: 0.4;"></i>
+            <p style="font-size: 18px; font-weight: 500; margin-bottom: 8px;">Your wishlist is empty</p>
+            <p style="font-size: 14px;">Browse products and add your favorites here.</p>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,531 @@
+{% extends 'user/user_index.html' %}
+{% load static %}
+
+{% block content %}
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <!-- Page Header -->
+        <div style="text-align: center; margin-bottom: 40px;">
+            <p class="dash-section-label">Pet Store</p>
+            <h2 class="dash-section-title" style="margin-bottom: 10px;">Our <span>Products</span></h2>
+            <p style="color: var(--muted); font-size: 14px;">Premium pet food, accessories, and supplies for your furry friends</p>
+        </div>
+
+        <!-- Messages/Alerts -->
+        {% if messages %}
+            {% for message in messages %}
+            <div class="msg-alert" style="margin-bottom: 20px;">
+                <span>{{ message }}</span>
+                <button class="msg-close" onclick="this.parentElement.remove()">&times;</button>
+            </div>
+            {% endfor %}
+        {% endif %}
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 30px;">
+            {% for product in products %}
+            <div style="background: white; border-radius: 20px; border: 1px solid var(--border); 
+                        overflow: hidden; transition: all 0.3s; box-shadow: var(--shadow);
+                        position: relative;">
+                
+                <!-- Wishlist Button -->
+                <div style="position: absolute; top: 16px; right: 16px; z-index: 10;">
+                    {% if request.session.user_id %}
+                        {% if product.id in wishlisted_product_ids %}
+                            <a href="{% url 'product_remove_from_wishlist' product.id %}" 
+                               style="display: flex; width: 40px; height: 40px; background: #e05555; 
+                                      border-radius: 50%; align-items: center; justify-content: center;
+                                      box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all 0.2s;
+                                      text-decoration: none;"
+                               title="Remove from wishlist">
+                                <i class="fas fa-heart" style="color: white; font-size: 18px;"></i>
+                            </a>
+                        {% else %}
+                            <a href="{% url 'product_add_to_wishlist' product.id %}" 
+                               style="display: flex; width: 40px; height: 40px; background: white; 
+                                      border-radius: 50%; align-items: center; justify-content: center;
+                                      box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all 0.2s;
+                                      text-decoration: none; border: 1px solid var(--border);"
+                               title="Add to wishlist">
+                                <i class="far fa-heart" style="color: #e05555; font-size: 18px;"></i>
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <a href="{% url 'login' %}?next={{ request.path }}" 
+                           style="display: flex; width: 40px; height: 40px; background: white; 
+                                  border-radius: 50%; align-items: center; justify-content: center;
+                                  box-shadow: 0 2px 8px rgba(0,0,0,0.15); transition: all 0.2s;
+                                  text-decoration: none; border: 1px solid var(--border);"
+                           title="Login to add to wishlist">
+                            <i class="far fa-heart" style="color: var(--muted); font-size: 18px;"></i>
+                        </a>
+                    {% endif %}
+                </div>
+                
+                <!-- Stock Badges -->
+                {% if product.quantity == 0 %}
+                <div style="position: absolute; top: 16px; left: 16px; z-index: 10;">
+                    <div style="background: #e05555; color: white; padding: 4px 12px; 
+                                border-radius: 20px; font-size: 11px; font-weight: 600;">
+                        <i class="fas fa-ban"></i> Out of Stock
+                    </div>
+                </div>
+                {% elif product.quantity <= 5 %}
+                <div style="position: absolute; top: 16px; left: 16px; z-index: 10;">
+                    <div style="background: #f39c12; color: white; padding: 4px 12px; 
+                                border-radius: 20px; font-size: 11px; font-weight: 600;">
+                        <i class="fas fa-exclamation-triangle"></i> Low Stock
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Product Image with Carousel -->
+                <div style="position: relative; overflow: hidden; height: 260px; background: var(--cream);">
+                    {% if product.images.all %}
+                        <div id="carousel-{{ product.id }}" style="height: 100%; position: relative;">
+                            <div style="height: 100%;">
+                                {% for image in product.images.all %}
+                                <div class="carousel-slide {% if forloop.first %}active{% endif %}" data-index="{{ forloop.counter0 }}">
+                                    <img src="{{ image.image.url }}" alt="{{ product.name }}"
+                                         style="width: 100%; height: 100%; object-fit: cover; cursor: pointer;"
+                                         onclick="openModal('{{ image.image.url|escapejs }}')">
+                                </div>
+                                {% endfor %}
+                            </div>
+                            
+                            {% if product.images.count > 1 %}
+                            <button class="carousel-prev" onclick="changeSlide('carousel-{{ product.id }}', -1)"
+                                    style="position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+                                           background: rgba(255,255,255,0.9); border: none; width: 32px; height: 32px;
+                                           border-radius: 50%; cursor: pointer; display: flex; align-items: center;
+                                           justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                <i class="fas fa-chevron-left" style="color: var(--charcoal);"></i>
+                            </button>
+                            <button class="carousel-next" onclick="changeSlide('carousel-{{ product.id }}', 1)"
+                                    style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+                                           background: rgba(255,255,255,0.9); border: none; width: 32px; height: 32px;
+                                           border-radius: 50%; cursor: pointer; display: flex; align-items: center;
+                                           justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                                <i class="fas fa-chevron-right" style="color: var(--charcoal);"></i>
+                            </button>
+                            
+                            <!-- Image Indicators -->
+                            <div style="position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+                                        display: flex; gap: 8px; z-index: 5;">
+                                {% for image in product.images.all %}
+                                <div class="carousel-dot" data-slide="{{ forloop.counter0 }}" 
+                                     data-active="{% if forloop.first %}true{% else %}false{% endif %}"
+                                     onclick="goToSlide('carousel-{{ product.id }}', parseInt('{{ forloop.counter0 }}'))"></div>
+                                {% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    {% else %}
+                        <div style="width: 100%; height: 100%; display: flex; align-items: center; 
+                                    justify-content: center; flex-direction: column;">
+                            <i class="fas fa-box-open" style="font-size: 48px; color: var(--muted);"></i>
+                            <p style="color: var(--muted); margin-top: 12px;">No image available</p>
+                        </div>
+                    {% endif %}
+                </div>
+                
+                <!-- Product Details -->
+                <div style="padding: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                        <h3 style="font-family: 'Playfair Display', serif; font-size: 1.2rem; 
+                                   color: var(--charcoal); margin: 0;">
+                            {{ product.name }}
+                        </h3>
+                        <div style="background: var(--amber); color: white; padding: 4px 12px; 
+                                    border-radius: 20px; font-size: 14px; font-weight: 600;">
+                            ₹{{ product.price }}
+                        </div>
+                    </div>
+                    <!-- delivery_date -->
+                    {% if product.delivery_date %}
+                    <div style="margin-bottom: 12px;">
+                        <span style="background: var(--cream); padding: 4px 10px; border-radius: 20px;
+                                     font-size: 12px; color: var(--muted);">
+                            <i class="fas fa-truck"></i> Delivery by {{ product.delivery_date|date:"F d, Y" }}
+                        </span>
+                    </div>
+                    {% endif %}
+                    <div style="margin-bottom: 12px;">
+                        <span style="background: var(--cream); padding: 4px 10px; border-radius: 20px;
+                                     font-size: 12px; color: var(--muted);">
+                            <i class="fas fa-tag"></i> {{ product.category.name }}
+                        </span>
+                    </div>
+                    
+                    <div style="margin-bottom: 12px;">
+                        <strong style="color: var(--charcoal); font-size: 13px;">Stock:</strong>
+                        {% if product.quantity > 10 %}
+                            <span style="color: var(--sage); font-size: 13px; margin-left: 6px;">
+                                <i class="fas fa-check-circle"></i> {{ product.quantity }} available
+                            </span>
+                        {% elif product.quantity > 0 %}
+                            <span style="color: #f39c12; font-size: 13px; margin-left: 6px;">
+                                <i class="fas fa-exclamation-circle"></i> {{ product.quantity }} available
+                            </span>
+                        {% else %}
+                            <span style="color: #e05555; font-size: 13px; margin-left: 6px;">
+                                <i class="fas fa-times-circle"></i> Out of stock
+                            </span>
+                        {% endif %}
+                    </div>
+                    
+                    <p style="color: var(--muted); font-size: 13px; line-height: 1.6; margin-bottom: 16px;">
+                        {{ product.description|truncatechars:100 }}
+                    </p>
+                    
+                    <!-- Action Buttons -->
+                    <div style="display: flex; gap: 10px; margin-top: 8px;">
+                        {% if product.quantity > 0 %}
+                            {% if request.session.user_id %}
+                                <a href="{% url 'add_to_cart' product.id %}" 
+                                   style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+                                          padding: 10px; background: var(--amber); color: white; text-decoration: none;
+                                          border-radius: 10px; font-size: 13px; font-weight: 600; transition: all 0.2s;">
+                                    <i class="fas fa-cart-plus"></i> Add to Cart
+                                </a>
+                                <a href="{% url 'buy_now' product.id %}" 
+                                   style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+                                          padding: 10px; background: white; border: 1px solid var(--border);
+                                          color: var(--charcoal); text-decoration: none; border-radius: 10px;
+                                          font-size: 13px; font-weight: 500; transition: all 0.2s;">
+                                    <i class="fas fa-bolt"></i> Buy Now
+                                </a>
+                            {% else %}
+                                <a href="{% url 'login' %}?next={{ request.path }}" 
+                                   style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+                                          padding: 10px; background: var(--amber); color: white; text-decoration: none;
+                                          border-radius: 10px; font-size: 13px; font-weight: 600; transition: all 0.2s;">
+                                    <i class="fas fa-cart-plus"></i> Add to Cart
+                                </a>
+                                <a href="{% url 'login' %}?next={{ request.path }}" 
+                                   style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+                                          padding: 10px; background: white; border: 1px solid var(--border);
+                                          color: var(--charcoal); text-decoration: none; border-radius: 10px;
+                                          font-size: 13px; font-weight: 500; transition: all 0.2s;">
+                                    <i class="fas fa-bolt"></i> Buy Now
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <button disabled
+                                    style="width: 100%; padding: 10px; background: var(--muted); color: white;
+                                           border: none; border-radius: 10px; font-size: 13px; font-weight: 600;
+                                           cursor: not-allowed; opacity: 0.6;">
+                                <i class="fas fa-ban"></i> Out of Stock
+                            </button>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <div style="padding: 12px 20px; background: var(--cream); border-top: 1px solid var(--border);">
+                    <small style="color: var(--muted); display: flex; align-items: center; gap: 6px;">
+                        <i class="far fa-calendar-alt"></i>
+                        Added: {{ product.created_at|date:"F d, Y" }}
+                    </small>
+                </div>
+            </div>
+            {% empty %}
+            <!-- Empty State -->
+            <div style="grid-column: 1 / -1; text-align: center; padding: 80px 20px; 
+                        background: white; border-radius: 24px; border: 1px solid var(--border);">
+                <i class="fas fa-box-open" style="font-size: 64px; color: var(--muted); margin-bottom: 20px;"></i>
+                <h3 style="color: var(--charcoal); margin-bottom: 12px;">No Products Available</h3>
+                <p style="color: var(--muted); margin-bottom: 24px;">
+                    Check back later for new products and supplies for your furry friends!
+                </p>
+                <a href="{% url 'user_index' %}" 
+                   style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px;
+                          background: var(--amber); color: white; text-decoration: none; border-radius: 12px;
+                          font-weight: 600; transition: all 0.2s;">
+                    <i class="fas fa-home"></i>
+                    Back to Home
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if products.has_other_pages %}
+        <div style="display: flex; justify-content: center; gap: 8px; margin-top: 48px;">
+            {% if products.has_previous %}
+                <a href="?page={{ products.previous_page_number }}" 
+                   style="padding: 8px 14px; background: white; border: 1px solid var(--border);
+                          border-radius: 8px; color: var(--charcoal); text-decoration: none;
+                          transition: all 0.2s;">
+                    <i class="fas fa-chevron-left"></i> Previous
+                </a>
+            {% endif %}
+            
+            {% for i in products.paginator.page_range %}
+                {% if products.number == i %}
+                    <span style="padding: 8px 14px; background: var(--amber); color: white;
+                                 border-radius: 8px; font-weight: 600;">
+                        {{ i }}
+                    </span>
+                {% else %}
+                    <a href="?page={{ i }}" 
+                       style="padding: 8px 14px; background: white; border: 1px solid var(--border);
+                              border-radius: 8px; color: var(--charcoal); text-decoration: none;
+                              transition: all 0.2s;">
+                        {{ i }}
+                    </a>
+                {% endif %}
+            {% endfor %}
+            
+            {% if products.has_next %}
+                <a href="?page={{ products.next_page_number }}" 
+                   style="padding: 8px 14px; background: white; border: 1px solid var(--border);
+                          border-radius: 8px; color: var(--charcoal); text-decoration: none;
+                          transition: all 0.2s;">
+                    Next <i class="fas fa-chevron-right"></i>
+                </a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Image Modal -->
+<div id="imageModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                            background: rgba(0,0,0,0.9); z-index: 9999; align-items: center; 
+                            justify-content: center; cursor: pointer;">
+    <div style="position: relative; max-width: 90%; max-height: 90%;">
+        <img id="modalImage" src="" alt="Product image" style="max-width: 100%; max-height: 90vh; object-fit: contain;">
+        <button onclick="closeModal()" 
+                style="position: absolute; top: -40px; right: 0; background: none; border: none; 
+                       color: white; font-size: 30px; cursor: pointer; transition: all 0.2s;">
+            &times;
+        </button>
+    </div>
+</div>
+
+<style>
+    /* Card hover effects */
+    .product-card:hover {
+        transform: translateY(-6px);
+        box-shadow: var(--shadow-lg) !important;
+        transition: all 0.3s;
+    }
+    
+    /* Button hover effects */
+    a[href*="add_to_cart"]:hover,
+    a[href*="buy_now"]:hover {
+        transform: translateY(-2px);
+    }
+    
+    a[href*="add_to_cart"]:hover {
+        background: var(--amber-dark) !important;
+    }
+    
+    a[href*="buy_now"]:hover {
+        background: var(--cream) !important;
+        border-color: var(--amber) !important;
+    }
+    
+    /* Wishlist button hover */
+    .wishlist-btn:hover {
+        transform: scale(1.05);
+    }
+    
+    /* Carousel buttons */
+    .carousel-prev:hover,
+    .carousel-next:hover {
+        background: var(--amber) !important;
+    }
+    
+    .carousel-prev:hover i,
+    .carousel-next:hover i {
+        color: white !important;
+    }
+    
+    /* Carousel dots */
+    .carousel-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .carousel-dot[data-active="true"] {
+        background: var(--amber);
+    }
+
+    .carousel-dot[data-active="false"] {
+        background: rgba(255,255,255,0.6);
+    }
+
+    .carousel-slide {
+        height: 100%;
+        display: none;
+    }
+
+    .carousel-slide.active {
+        display: block;
+    }
+
+    .carousel-dot:hover {
+        transform: scale(1.2);
+    }
+    
+    /* Modal animations */
+    #imageModal {
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    /* Message alert styling */
+    .msg-alert {
+        background: #fff8ec;
+        border: 1px solid #f5c478;
+        border-radius: 8px;
+        padding: 12px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        color: var(--brown);
+    }
+    
+    .msg-close {
+        background: none;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+        color: var(--muted);
+        transition: color 0.2s;
+    }
+    
+    .msg-close:hover {
+        color: var(--amber);
+    }
+    
+    /* Pagination hover */
+    .pagination a:hover {
+        background: var(--cream) !important;
+        border-color: var(--amber) !important;
+        transform: translateY(-2px);
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .product-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+        
+        .action-buttons a {
+            width: 100%;
+        }
+    }
+</style>
+
+<script>
+    // Carousel functionality
+    function changeSlide(carouselId, direction) {
+        const carousel = document.getElementById(carouselId);
+        const slides = carousel.querySelectorAll('.carousel-slide');
+        const dots = carousel.querySelectorAll('.carousel-dot');
+        let currentIndex = 0;
+        
+        // Find current slide
+        slides.forEach((slide, idx) => {
+            if (slide.style.display === 'block') {
+                currentIndex = idx;
+            }
+        });
+        
+        let newIndex = currentIndex + direction;
+        if (newIndex < 0) newIndex = slides.length - 1;
+        if (newIndex >= slides.length) newIndex = 0;
+        
+        goToSlide(carouselId, newIndex);
+    }
+    
+    function goToSlide(carouselId, index) {
+        const carousel = document.getElementById(carouselId);
+        const slides = carousel.querySelectorAll('.carousel-slide');
+        const dots = carousel.querySelectorAll('.carousel-dot');
+        
+        slides.forEach((slide, idx) => {
+            if (idx === index) {
+                slide.classList.add('active');
+            } else {
+                slide.classList.remove('active');
+            }
+        });
+        
+        dots.forEach((dot, idx) => {
+            dot.setAttribute('data-active', idx === index ? 'true' : 'false');
+        });
+    }
+    
+    // Modal functionality
+    function openModal(imageUrl) {
+        const modal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+        if (imageUrl) {
+            modalImage.src = imageUrl;
+            modal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+        }
+    }
+    
+    function closeModal() {
+        const modal = document.getElementById('imageModal');
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+    
+    // Close modal on click outside
+    document.getElementById('imageModal')?.addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeModal();
+        }
+    });
+    
+    // Close modal on escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeModal();
+        }
+    });
+    
+    // Auto-hide alerts after 5 seconds
+    setTimeout(function() {
+        const messages = document.querySelectorAll('.msg-alert');
+        messages.forEach(function(msg) {
+            setTimeout(function() {
+                msg.style.opacity = '0';
+                msg.style.transition = 'opacity 0.3s';
+                setTimeout(function() {
+                    msg.remove();
+                }, 300);
+            }, 5000);
+        });
+    }, 100);
+    
+    // Add hover effect to product cards
+    document.querySelectorAll('.product-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-6px)';
+            this.style.boxShadow = 'var(--shadow-lg)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'var(--shadow)';
+        });
+    });
+</script>
+{% endblock %}

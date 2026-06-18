@@ -1,0 +1,450 @@
+{% extends "user/user_index.html" %}
+
+{% block content %}
+
+<style>
+    /* ── PAGE HERO ── */
+    .page-hero {
+        background: linear-gradient(135deg, #fdf0e0 0%, #fce8d2 50%, #f9dfc6 100%);
+        padding: 90px 0 80px;
+        position: relative;
+        overflow: hidden;
+    }
+    .page-hero::before {
+        content: '';
+        position: absolute; inset: 0;
+        background-image: radial-gradient(circle, rgba(107,79,58,0.06) 1px, transparent 1px);
+        background-size: 30px 30px;
+        pointer-events: none;
+    }
+    .page-hero-glow {
+        position: absolute; top: -80px; right: -80px;
+        width: 500px; height: 500px;
+        background: radial-gradient(circle, rgba(232,149,74,0.15) 0%, transparent 68%);
+        border-radius: 50%; pointer-events: none;
+    }
+    .page-hero .ci { position: relative; z-index: 1; text-align: center; }
+    .page-hero-eyebrow {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: white; border: 1px solid var(--border);
+        color: var(--brown); font-size: 13.5px; font-weight: 600;
+        padding: 7px 16px; border-radius: 100px; margin-bottom: 28px;
+        box-shadow: var(--shadow);
+    }
+    .page-hero h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 4rem; font-weight: 700; color: var(--charcoal);
+        line-height: 1.15; margin-bottom: 20px;
+    }
+    .page-hero h1 span { color: var(--amber); }
+    .page-hero p {
+        font-size: 18px; color: var(--muted); max-width: 560px;
+        margin: 0 auto; line-height: 1.75;
+    }
+    .breadcrumb-row {
+        display: flex; justify-content: center; align-items: center;
+        gap: 8px; margin-top: 28px; font-size: 14px;
+    }
+    .breadcrumb-row a { color: var(--amber); text-decoration: none; font-weight: 500; }
+    .breadcrumb-row span { color: var(--muted); }
+    .breadcrumb-row .current { color: var(--charcoal); font-weight: 600; }
+
+    /* ── WHO WE ARE ── */
+    .who-section { padding: 100px 0; background: var(--warm-white); }
+    .who-section .ci {
+        display: grid; grid-template-columns: 1fr 1fr;
+        gap: 72px; align-items: center;
+    }
+    .who-img-wrap { position: relative; }
+    .who-img-main {
+        border-radius: 20px; overflow: hidden;
+        height: 480px; box-shadow: var(--shadow-lg);
+    }
+    .who-img-main img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
+    .who-img-main:hover img { transform: scale(1.03); }
+    .who-img-badge {
+        position: absolute; bottom: -22px; right: -22px;
+        background: var(--amber); color: white;
+        border-radius: 18px; padding: 22px 28px;
+        text-align: center; box-shadow: var(--shadow-lg);
+    }
+    .who-img-badge .big { font-family: 'Playfair Display', serif; font-size: 2.6rem; font-weight: 700; line-height: 1; }
+    .who-img-badge .small { font-size: 13px; opacity: .9; margin-top: 3px; }
+    .who-content { padding-left: 10px; }
+    .who-content .sec-label { font-size: 13px; text-transform: uppercase; letter-spacing: 2px; color: var(--amber); font-weight: 600; margin-bottom: 12px; }
+    .who-content .sec-title { font-family: 'Playfair Display', serif; font-size: 2.8rem; font-weight: 700; color: var(--charcoal); line-height: 1.2; margin-bottom: 20px; }
+    .who-content .sec-title span { color: var(--amber); }
+    .who-content .body-text { font-size: 16.5px; color: var(--muted); line-height: 1.8; margin-bottom: 18px; }
+    .who-offers { list-style: none; display: flex; flex-direction: column; gap: 14px; margin: 28px 0 36px; }
+    .who-offers li {
+        display: flex; align-items: center; gap: 14px;
+        font-size: 16px; font-weight: 500; color: var(--charcoal);
+        background: var(--cream); border: 1px solid var(--border);
+        border-radius: 10px; padding: 14px 18px;
+        transition: border-color .2s, box-shadow .2s;
+    }
+    .who-offers li:hover { border-color: var(--amber); box-shadow: 0 4px 16px rgba(232,149,74,0.12); }
+    .who-offers li .offer-icon { font-size: 22px; flex-shrink: 0; }
+
+    /* ── MISSION ── */
+    .mission-section {
+        background: var(--charcoal);
+        padding: 90px 0;
+        position: relative; overflow: hidden;
+    }
+    .mission-section::before {
+        content: '';
+        position: absolute; inset: 0;
+        background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+        background-size: 28px 28px;
+    }
+    .mission-section .ci { position: relative; z-index: 1; }
+    .mission-header { text-align: center; margin-bottom: 60px; }
+    .mission-header .sec-label-light {
+        font-size: 13px; text-transform: uppercase; letter-spacing: 2px;
+        color: var(--amber-light); font-weight: 600; margin-bottom: 12px;
+    }
+    .mission-header h2 {
+        font-family: 'Playfair Display', serif; font-size: 2.8rem;
+        font-weight: 700; color: white; line-height: 1.2;
+    }
+    .mission-header h2 span { color: var(--amber-light); }
+    .mission-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; }
+    .mission-card {
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 18px; padding: 36px 30px;
+        transition: background .3s, border-color .3s;
+        text-align: center;
+    }
+    .mission-card:hover {
+        background: rgba(255,255,255,0.1);
+        border-color: rgba(232,149,74,0.4);
+    }
+    .mission-card-icon {
+        width: 68px; height: 68px;
+        background: rgba(232,149,74,0.15);
+        border-radius: 18px; display: flex;
+        align-items: center; justify-content: center;
+        font-size: 30px; margin: 0 auto 22px;
+        border: 1px solid rgba(232,149,74,0.25);
+    }
+    .mission-card h4 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.3rem; color: white; margin-bottom: 12px;
+    }
+    .mission-card p { font-size: 15.5px; color: rgba(255,255,255,0.65); line-height: 1.7; }
+
+    /* ── FEATURES ── */
+    .features-about { background: var(--cream); padding: 100px 0; }
+    .features-top { text-align: center; margin-bottom: 60px; }
+    .features-top .sec-label { font-size: 13px; text-transform: uppercase; letter-spacing: 2px; color: var(--amber); font-weight: 600; margin-bottom: 12px; }
+    .features-top .sec-title { font-family: 'Playfair Display', serif; font-size: 2.8rem; font-weight: 700; color: var(--charcoal); line-height: 1.2; }
+    .features-top .sec-title span { color: var(--amber); }
+    .features-top p { font-size: 17px; color: var(--muted); max-width: 560px; margin: 16px auto 0; line-height: 1.7; }
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+    .feat-card {
+        background: white; border: 1px solid var(--border);
+        border-radius: 18px; padding: 38px 30px;
+        transition: transform .3s, box-shadow .3s, border-color .3s;
+        position: relative; overflow: hidden;
+    }
+    .feat-card::after {
+        content: '';
+        position: absolute; bottom: 0; left: 0; right: 0;
+        height: 3px; background: var(--amber);
+        transform: scaleX(0); transition: transform .3s;
+    }
+    .feat-card:hover { transform: translateY(-7px); box-shadow: var(--shadow-lg); border-color: transparent; }
+    .feat-card:hover::after { transform: scaleX(1); }
+    .feat-icon {
+        width: 62px; height: 62px; border-radius: 16px;
+        background: #fef3e8; display: flex;
+        align-items: center; justify-content: center;
+        font-size: 28px; margin-bottom: 22px;
+        border: 1px solid rgba(232,149,74,0.2);
+    }
+    .feat-card h4 {
+        font-family: 'Playfair Display', serif; font-size: 1.2rem;
+        color: var(--charcoal); margin-bottom: 12px; font-weight: 600;
+    }
+    .feat-card p { font-size: 15.5px; color: var(--muted); line-height: 1.7; }
+
+    /* ── STATS STRIP ── */
+    .stats-strip {
+        background: linear-gradient(135deg, var(--amber) 0%, var(--amber-dark) 100%);
+        padding: 60px 0;
+    }
+    .stats-strip .ci {
+        display: grid; grid-template-columns: repeat(4,1fr);
+        gap: 0; text-align: center;
+    }
+    .strip-stat { padding: 0 20px; border-right: 1px solid rgba(255,255,255,0.25); }
+    .strip-stat:last-child { border-right: none; }
+    .strip-stat .big {
+        font-family: 'Playfair Display', serif; font-size: 3.2rem;
+        font-weight: 700; color: white; line-height: 1;
+    }
+    .strip-stat .lbl { font-size: 15px; color: rgba(255,255,255,0.85); margin-top: 6px; font-weight: 500; }
+
+    /* ── GALLERY ── */
+    .gallery-section { background: var(--warm-white); padding: 100px 0; }
+    .gallery-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: 240px 240px;
+        gap: 14px;
+        margin-top: 54px;
+    }
+    .gallery-item { border-radius: 16px; overflow: hidden; position: relative; }
+    .gallery-item.tall { grid-row: span 2; }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
+    .gallery-item:hover img { transform: scale(1.06); }
+    .gallery-overlay {
+        position: absolute; inset: 0;
+        background: linear-gradient(transparent 50%, rgba(61,53,48,0.7));
+        opacity: 0; transition: opacity .3s;
+        display: flex; align-items: flex-end; padding: 18px;
+    }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+    .gallery-overlay span { color: white; font-size: 14px; font-weight: 600; }
+
+    /* ── CLOSING CTA ── */
+    .about-cta {
+        background: var(--cream); padding: 100px 0;
+        text-align: center;
+    }
+    .about-cta h2 {
+        font-family: 'Playfair Display', serif; font-size: 3rem;
+        font-weight: 700; color: var(--charcoal); margin-bottom: 18px;
+    }
+    .about-cta h2 span { color: var(--amber); }
+    .about-cta p {
+        font-size: 18px; color: var(--muted); max-width: 540px;
+        margin: 0 auto 36px; line-height: 1.75;
+    }
+    .about-cta-btns { display: flex; justify-content: center; gap: 16px; }
+
+    /* Shared helpers */
+    .ci { max-width: 1200px; margin: 0 auto; padding: 0 28px; }
+    .sec-label { font-size: 13px; text-transform: uppercase; letter-spacing: 2px; color: var(--amber); font-weight: 600; margin-bottom: 12px; }
+    .sec-title { font-family: 'Playfair Display', serif; font-size: 2.8rem; font-weight: 700; color: var(--charcoal); line-height: 1.2; margin-bottom: 16px; }
+    .sec-title span { color: var(--amber); }
+    .btn-primary { background: var(--amber); color: white; padding: 15px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 16px; transition: all .25s; box-shadow: 0 4px 18px rgba(232,149,74,0.35); display: inline-block; }
+    .btn-primary:hover { background: var(--amber-dark); transform: translateY(-2px); }
+    .btn-outline { background: white; color: var(--charcoal); padding: 15px 32px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 16px; border: 1.5px solid var(--border); transition: all .25s; display: inline-block; }
+    .btn-outline:hover { border-color: var(--amber); color: var(--amber); }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+        .who-section .ci { grid-template-columns: 1fr; }
+        .who-img-badge { bottom: 14px; right: 14px; }
+        .mission-grid { grid-template-columns: 1fr; }
+        .features-grid { grid-template-columns: 1fr 1fr; }
+        .stats-strip .ci { grid-template-columns: 1fr 1fr; gap: 30px 0; }
+        .strip-stat { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.2); padding: 20px; }
+        .strip-stat:nth-child(3), .strip-stat:last-child { border-bottom: none; }
+        .gallery-grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; }
+        .gallery-item.tall { grid-row: span 1; }
+    }
+    @media (max-width: 600px) {
+        .page-hero h1 { font-size: 2.6rem; }
+        .who-content .sec-title { font-size: 2.2rem; }
+        .mission-header h2 { font-size: 2.2rem; }
+        .features-grid { grid-template-columns: 1fr; }
+        .gallery-grid { grid-template-columns: 1fr; }
+        .about-cta-btns { flex-direction: column; align-items: center; }
+        .about-cta h2 { font-size: 2.2rem; }
+    }
+</style>
+
+<!-- ── PAGE HERO ── -->
+<section class="page-hero">
+    <div class="page-hero-glow"></div>
+    <div class="ci">
+        <div class="page-hero-eyebrow">🐾 Our Story</div>
+        <h1>About <span>PetNest</span></h1>
+        <p>We believe every pet deserves a loving home and every family deserves a perfect companion. Here's who we are.</p>
+        <div class="breadcrumb-row">
+            <a href="{% url 'user_index' %}">Home</a>
+            <span>/</span>
+            <span class="current">About Us</span>
+        </div>
+    </div>
+</section>
+
+<!-- ── WHO WE ARE ── -->
+<section class="who-section">
+    <div class="ci">
+        <div class="who-img-wrap">
+            <div class="who-img-main">
+                <img src="https://images.unsplash.com/photo-1450778869180-41d0601e046e?w=800&q=80"
+                     alt="Happy dog with owner">
+            </div>
+            <div class="who-img-badge">
+                <div class="big">10+</div>
+                <div class="small">Years of Care</div>
+            </div>
+        </div>
+        <div class="who-content">
+            <p class="sec-label">Who We Are</p>
+            <h2 class="sec-title">A Home for Every <span>Pet</span></h2>
+            <p class="body-text">
+                PetNest is a complete pet adoption and product platform built for animal lovers.
+                We connect pets that need homes with families who have love to give — while also
+                supplying everything you need to care for your furry friend.
+            </p>
+            <p class="body-text">
+                Our platform is trusted by thousands of pet owners across the country. Whether
+                you're adopting your first pet or shopping for your fifth, PetNest is your
+                one-stop destination.
+            </p>
+            <ul class="who-offers">
+                <li><span class="offer-icon">🐶</span> Pet Adoption System — browse, request &amp; track</li>
+                <li><span class="offer-icon">🛒</span> Pet Product Store — food, toys &amp; accessories</li>
+                <li><span class="offer-icon">📦</span> Order &amp; Payment Tracking — full transparency</li>
+                <li><span class="offer-icon">🔔</span> Real-time Notifications — stay always updated</li>
+                <li><span class="offer-icon">⭐</span> Feedback &amp; Reviews — community-driven quality</li>
+            </ul>
+            <a href="{% url 'register' %}" class="btn-primary">Join PetNest Free</a>
+        </div>
+    </div>
+</section>
+
+<!-- ── MISSION ── -->
+<section class="mission-section">
+    <div class="ci">
+        <div class="mission-header">
+            <p class="sec-label-light">Our Purpose</p>
+            <h2>What Drives <span>Everything We Do</span></h2>
+        </div>
+        <div class="mission-grid">
+            <div class="mission-card">
+                <div class="mission-card-icon">🌟</div>
+                <h4>Our Mission</h4>
+                <p>To connect loving families with pets in need and provide every resource required to give them a happy, healthy life.</p>
+            </div>
+            <div class="mission-card">
+                <div class="mission-card-icon">👁️</div>
+                <h4>Our Vision</h4>
+                <p>A world where no pet is left without a home — and every pet owner has access to the best products and care guidance.</p>
+            </div>
+            <div class="mission-card">
+                <div class="mission-card-icon">💛</div>
+                <h4>Our Values</h4>
+                <p>Compassion, transparency, and trust. We treat every pet and every family with the care and respect they deserve.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── FEATURES ── -->
+<section class="features-about">
+    <div class="ci">
+        <div class="features-top">
+            <p class="sec-label">What We Offer</p>
+            <h2 class="sec-title">Everything You Need <span>In One Place</span></h2>
+            <p>From adopting your new best friend to keeping them well-fed and happy — PetNest has it all covered.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feat-card">
+                <div class="feat-icon">🐾</div>
+                <h4>Easy Adoption</h4>
+                <p>Browse available pets by category, breed, or age. Submit adoption requests and track their approval status in real time.</p>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon">🛍️</div>
+                <h4>Pet Shop</h4>
+                <p>Shop a curated range of pet food, accessories, toys, and health products — all from trusted brands at great prices.</p>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon">🔔</div>
+                <h4>Smart Notifications</h4>
+                <p>Get instant updates about adoption approvals, order shipments, low-stock alerts, and account activity.</p>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon">📦</div>
+                <h4>Order Tracking</h4>
+                <p>Track every order from placement to delivery. Multiple payment options including UPI, card, and cash on delivery.</p>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon">❤️</div>
+                <h4>Wishlist & Favourites</h4>
+                <p>Save your favourite pets and products to a personal wishlist and come back to them whenever you're ready.</p>
+            </div>
+            <div class="feat-card">
+                <div class="feat-icon">⭐</div>
+                <h4>Feedback & Reviews</h4>
+                <p>Rate your adoption experience and product purchases. Our community reviews help others make confident decisions.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── STATS STRIP ── -->
+<section class="stats-strip">
+    <div class="ci">
+        <div class="strip-stat">
+            <div class="big">2.4k+</div>
+            <div class="lbl">Pets Adopted</div>
+        </div>
+        <div class="strip-stat">
+            <div class="big">500+</div>
+            <div class="lbl">Products Available</div>
+        </div>
+        <div class="strip-stat">
+            <div class="big">98%</div>
+            <div class="lbl">Happy Families</div>
+        </div>
+        <div class="strip-stat">
+            <div class="big">10+</div>
+            <div class="lbl">Years of Service</div>
+        </div>
+    </div>
+</section>
+
+<!-- ── PHOTO GALLERY ── -->
+<section class="gallery-section">
+    <div class="ci">
+        <div style="text-align:center;">
+            <p class="sec-label">Our Gallery</p>
+            <h2 class="sec-title">Moments That <span>Matter</span></h2>
+        </div>
+        <div class="gallery-grid">
+            <div class="gallery-item tall">
+                <img src="https://images.unsplash.com/photo-1543466835-00a7907e9de1?w=600&q=80" alt="Happy dog">
+                <div class="gallery-overlay"><span>Forever Friends</span></div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=600&q=80" alt="Cat">
+                <div class="gallery-overlay"><span>New Beginnings</span></div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=600&q=80" alt="Pet play">
+                <div class="gallery-overlay"><span>Playtime Joy</span></div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1548199973-03cce0bbc87b?w=600&q=80" alt="Dogs playing">
+                <div class="gallery-overlay"><span>Best Buds</span></div>
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.unsplash.com/photo-1425082661705-1834bfd09dca?w=600&q=80" alt="Bunny">
+                <div class="gallery-overlay"><span>Every Pet Counts</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── CLOSING CTA ── -->
+<section class="about-cta">
+    <div class="ci">
+        <h2>Give a Pet a <span>Loving Home</span> ❤️</h2>
+        <p>Because every pet deserves a family — and every family deserves the joy a pet brings.</p>
+        <div class="about-cta-btns">
+            <a href="{% url 'register' %}" class="btn-primary">🐾 Adopt Now</a>
+            <a href="{% url 'login' %}" class="btn-outline">Sign In</a>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

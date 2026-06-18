@@ -1,0 +1,255 @@
+{% extends "user/user_index.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="ci">
+    <div style="padding: 60px 0;">
+
+        <!-- Page Header -->
+        <div style="text-align: center; margin-bottom: 40px;">
+            <p class="dash-section-label">Adoption Records</p>
+            <h2 class="dash-section-title" style="margin-bottom: 10px;">Adoption <span>History</span></h2>
+            <p style="color: var(--muted); font-size: 14px;">
+                Track all your past adoption requests and their status
+            </p>
+        </div>
+
+        <!-- Summary Cards -->
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 32px;">
+            <!-- Total Card -->
+            <div style="background: white; border-radius: 16px; border: 1px solid var(--border); 
+                        padding: 24px; text-align: center; transition: all 0.3s;">
+                <div style="background: #e3f2fd; width: 48px; height: 48px; border-radius: 12px; 
+                            display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                    <i class="fas fa-clipboard-list" style="color: #3498db; font-size: 24px;"></i>
+                </div>
+                <h3 style="color: var(--charcoal); font-size: 32px; margin: 0;">{{ total }}</h3>
+                <p style="color: var(--muted); margin: 5px 0 0;">Total Requests</p>
+            </div>
+
+            <!-- Approved Card -->
+            <div style="background: white; border-radius: 16px; border: 1px solid var(--border); 
+                        padding: 24px; text-align: center; transition: all 0.3s;">
+                <div style="background: #e8f5e9; width: 48px; height: 48px; border-radius: 12px; 
+                            display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                    <i class="fas fa-check-circle" style="color: var(--sage); font-size: 24px;"></i>
+                </div>
+                <h3 style="color: var(--charcoal); font-size: 32px; margin: 0;">{{ approved }}</h3>
+                <p style="color: var(--muted); margin: 5px 0 0;">Approved</p>
+            </div>
+
+            <!-- Rejected Card -->
+            <div style="background: white; border-radius: 16px; border: 1px solid var(--border); 
+                        padding: 24px; text-align: center; transition: all 0.3s;">
+                <div style="background: #ffe5e5; width: 48px; height: 48px; border-radius: 12px; 
+                            display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                    <i class="fas fa-times-circle" style="color: var(--danger); font-size: 24px;"></i>
+                </div>
+                <h3 style="color: var(--charcoal); font-size: 32px; margin: 0;">{{ rejected }}</h3>
+                <p style="color: var(--muted); margin: 5px 0 0;">Rejected</p>
+            </div>
+        </div>
+
+        <!-- History Table -->
+        <div style="background: white; border-radius: 24px; border: 1px solid var(--border); 
+                    box-shadow: var(--shadow); overflow: hidden;">
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: var(--charcoal); border-bottom: 2px solid var(--amber);">
+                            <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                <i class="fas fa-paw" style="margin-right: 8px;"></i>Pet
+                            </th>
+                            <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                <i class="fas fa-rupee-sign" style="margin-right: 8px;"></i>Price
+                            </th>
+                            <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                <i class="fas fa-chart-line" style="margin-right: 8px;"></i>Status
+                            </th>
+                            <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                <i class="fas fa-calendar-alt" style="margin-right: 8px;"></i>Date
+                            </th>
+                            <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                <i class="fas fa-comment" style="margin-right: 8px;"></i>Reason
+                            </th>
+                         </tr>
+                    </thead>
+                    <tbody>
+                        {% for h in history %}
+                        <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;">
+                            <td style="padding: 16px 20px;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    {% with h.pet.images.first as img %}
+                                        {% if img %}
+                                        <img src="{{ img.image.url }}" alt="{{ h.pet.name }}"
+                                             style="width: 48px; height: 48px; border-radius: 10px; object-fit: cover;">
+                                        {% else %}
+                                        <div style="width: 48px; height: 48px; background: var(--cream); border-radius: 10px;
+                                                    display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-dog" style="color: var(--amber); font-size: 20px;"></i>
+                                        </div>
+                                        {% endif %}
+                                    {% endwith %}
+                                    <div>
+                                        <strong style="color: var(--charcoal);">{{ h.pet.name }}</strong>
+                                        <br>
+                                        <small style="color: var(--muted); font-size: 11px;">{{ h.pet.breed|default:"Mixed Breed" }}</small>
+                                    </div>
+                                </div>
+                             </td>
+                            <td style="padding: 16px 20px;">
+                                {% if h.pet.price %}
+                                    <span style="color: var(--amber); font-weight: 600;">₹{{ h.pet.price }}</span>
+                                {% else %}
+                                    <span style="color: var(--muted);">Free</span>
+                                {% endif %}
+                             </td>
+                            <td style="padding: 16px 20px;">
+                                {% if h.status == "Approved" %}
+                                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; 
+                                            background: #e8f5e9; border-radius: 20px;">
+                                    <i class="fas fa-check-circle" style="color: var(--sage); font-size: 11px;"></i>
+                                    <span style="color: var(--sage); font-weight: 500; font-size: 12px;">Approved</span>
+                                </div>
+                                {% else %}
+                                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; 
+                                            background: #ffe5e5; border-radius: 20px;">
+                                    <i class="fas fa-times-circle" style="color: var(--danger); font-size: 11px;"></i>
+                                    <span style="color: var(--danger); font-weight: 500; font-size: 12px;">Rejected</span>
+                                </div>
+                                {% endif %}
+                             </td>
+                            <td style="padding: 16px 20px;">
+                                <div>
+                                    <div style="color: var(--brown); font-size: 13px; font-weight: 500;">
+                                        {{ h.request_date|date:"d M Y" }}
+                                    </div>
+                                    <small style="color: var(--muted); font-size: 11px;">
+                                        {{ h.request_date|date:"h:i A" }}
+                                    </small>
+                                </div>
+                             </td>
+                            <td style="padding: 16px 20px;">
+                                {% if h.status == "Rejected" and h.reject_reason %}
+                                <div style="background: var(--cream); border-radius: 8px; padding: 8px 12px; 
+                                            border-left: 3px solid var(--danger);">
+                                    <p style="margin: 0; color: var(--charcoal); font-size: 12px; line-height: 1.4;">
+                                        {{ h.reject_reason|truncatechars:80 }}
+                                    </p>
+                                </div>
+                                {% else %}
+                                <span style="color: var(--muted); font-size: 12px;">—</span>
+                                {% endif %}
+                             </td>
+                         </tr>
+                        {% empty %}
+                         <tr>
+                            <td colspan="5" style="padding: 60px 20px; text-align: center;">
+                                <div style="text-align: center;">
+                                    <i class="fas fa-history" style="font-size: 64px; color: var(--muted); margin-bottom: 16px;"></i>
+                                    <h3 style="color: var(--charcoal); font-size: 20px; margin-bottom: 8px;">No Adoption History</h3>
+                                    <p style="color: var(--muted); font-size: 14px;">
+                                        You haven't submitted any adoption requests yet.
+                                    </p>
+                                    <a href="{% url 'search_pets' %}" 
+                                       style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px;
+                                              background: var(--amber); color: white; text-decoration: none; border-radius: 10px;
+                                              font-weight: 600; margin-top: 16px; transition: all 0.2s;">
+                                        <i class="fas fa-search"></i>
+                                        Browse Pets
+                                    </a>
+                                </div>
+                             </td>
+                         </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Back to Dashboard Link -->
+        <div style="margin-top: 32px; text-align: center;">
+            <a href="{% url 'user_index' %}" 
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+                      background: white; border: 1px solid var(--border); border-radius: 10px;
+                      color: var(--charcoal); text-decoration: none; font-size: 14px; font-weight: 500;
+                      transition: all 0.2s;">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </div>
+
+    </div>
+</div>
+
+<style>
+    /* Summary card hover effect */
+    .summary-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        transition: all 0.3s;
+    }
+    
+    /* Table row hover effect */
+    tbody tr:hover {
+        background: var(--cream);
+        transition: background 0.2s;
+    }
+    
+    /* Back button hover */
+    a[href*="user_index"]:hover {
+        background: var(--cream) !important;
+        transform: translateY(-2px);
+        border-color: var(--amber) !important;
+    }
+    
+    /* Browse pets button hover */
+    a[href*="search_pets"]:hover {
+        background: var(--amber-dark) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(232,149,74,0.3);
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .summary-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        table td, table th {
+            padding: 12px !important;
+        }
+        
+        .pet-info {
+            flex-direction: column;
+            align-items: flex-start !important;
+        }
+        
+        .reject-reason {
+            min-width: 150px;
+        }
+    }
+</style>
+
+<script>
+    // Add hover effect to summary cards
+    document.querySelectorAll('.summary-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = 'var(--shadow-lg)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        });
+    });
+    
+    // Auto-scroll to top on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+</script>
+
+{% endblock %}

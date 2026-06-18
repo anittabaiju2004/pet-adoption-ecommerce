@@ -1,0 +1,311 @@
+{% extends "admin/admin_index.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <div style="max-width: 600px; margin: 0 auto;">
+            <!-- Page Header -->
+            <div style="margin-bottom: 32px;">
+                <a href="{% url 'admin_adoption_requests' %}" 
+                   style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px;
+                          background: white; border: 1px solid var(--border); border-radius: 8px;
+                          color: var(--charcoal); text-decoration: none; font-size: 13px; font-weight: 500;
+                          transition: all 0.2s; margin-bottom: 24px;">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Adoption Requests
+                </a>
+                <div style="text-align: center;">
+                    <p class="dash-section-label">Adoption Management</p>
+                    <h2 class="dash-section-title" style="margin-bottom: 10px;">Reject <span>Adoption Request</span></h2>
+                    <p style="color: var(--muted); font-size: 14px;">
+                        Please provide a reason for rejecting this adoption request
+                    </p>
+                </div>
+            </div>
+
+            <!-- Rejection Form Card -->
+            <div style="background: white; border-radius: 24px; border: 1px solid var(--border); 
+                        box-shadow: var(--shadow); overflow: hidden;">
+                
+                <div style="padding: 32px 28px;">
+                    <form method="POST" id="rejectForm">
+                        {% csrf_token %}
+
+                        <!-- Pet & User Info Card -->
+                        <div style="margin-bottom: 24px; padding: 20px; background: var(--cream); 
+                                    border-radius: 12px;">
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                                <i class="fas fa-info-circle" style="color: var(--amber); font-size: 20px;"></i>
+                                <strong style="color: var(--charcoal);">Request Details</strong>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                <div>
+                                    <div style="color: var(--muted); font-size: 11px; margin-bottom: 4px;">Pet Name</div>
+                                    <div style="color: var(--charcoal); font-weight: 500;">{{ adoption_request.pet.name }}</div>
+                                </div>
+                                <div>
+                                    <div style="color: var(--muted); font-size: 11px; margin-bottom: 4px;">Applicant</div>
+                                    <div style="color: var(--charcoal); font-weight: 500;">{{ adoption_request.user.name }}</div>
+                                </div>
+                                <div>
+                                    <div style="color: var(--muted); font-size: 11px; margin-bottom: 4px;">Request Date</div>
+                                    <div style="color: var(--charcoal); font-weight: 500;">{{ adoption_request.request_date|date:"d M Y" }}</div>
+                                </div>
+                                <div>
+                                    <div style="color: var(--muted); font-size: 11px; margin-bottom: 4px;">Contact</div>
+                                    <div style="color: var(--charcoal); font-weight: 500;">{{ adoption_request.phone }}</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Rejection Reason -->
+                        <div style="margin-bottom: 28px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                <i class="fas fa-comment" style="color: var(--danger); margin-right: 8px;"></i>
+                                Reason for Rejection *
+                            </label>
+                            <textarea name="reason" id="rejectionReason" rows="5" required
+                                      placeholder="Please provide a clear reason for rejecting this adoption request. This will be sent to the applicant to help them understand the decision."
+                                      style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                             border-radius: 12px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+                                             resize: vertical; transition: all 0.2s;"></textarea>
+                            <small style="color: var(--muted); font-size: 12px; margin-top: 6px; display: block;">
+                                <i class="fas fa-info-circle"></i> This reason will be visible to the applicant
+                            </small>
+                        </div>
+
+                        <!-- Example Reasons -->
+                        <div style="margin-bottom: 24px; padding: 16px; background: var(--cream); 
+                                    border-radius: 12px;">
+                            <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                                <i class="fas fa-lightbulb" style="color: var(--amber); font-size: 14px;"></i>
+                                <span style="color: var(--charcoal); font-size: 13px; font-weight: 500;">Suggested Reasons:</span>
+                            </div>
+                            <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                <button type="button" onclick="setReason('The applicant does not meet the adoption criteria (age, housing, etc.)')"
+                                        style="padding: 6px 12px; background: white; border: 1px solid var(--border); 
+                                               border-radius: 20px; font-size: 12px; cursor: pointer; transition: all 0.2s;">
+                                    Criteria not met
+                                </button>
+                                <button type="button" onclick="setReason('Incomplete or inaccurate information provided in the application')"
+                                        style="padding: 6px 12px; background: white; border: 1px solid var(--border); 
+                                               border-radius: 20px; font-size: 12px; cursor: pointer;">
+                                    Incomplete info
+                                </button>
+                                <button type="button" onclick="setReason('The pet has already been adopted by another applicant')"
+                                        style="padding: 6px 12px; background: white; border: 1px solid var(--border); 
+                                               border-radius: 20px; font-size: 12px; cursor: pointer;">
+                                    Pet already adopted
+                                </button>
+                                <button type="button" onclick="setReason('The applicant\'s living situation is not suitable for this pet')"
+                                        style="padding: 6px 12px; background: white; border: 1px solid var(--border); 
+                                               border-radius: 20px; font-size: 12px; cursor: pointer;">
+                                    Unsuitable environment
+                                </button>
+                                <button type="button" onclick="setReason('Unable to verify the provided information')"
+                                        style="padding: 6px 12px; background: white; border: 1px solid var(--border); 
+                                               border-radius: 20px; font-size: 12px; cursor: pointer;">
+                                    Verification failed
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Warning Note -->
+                        <div style="margin-bottom: 28px; padding: 16px; background: #fff3e0; 
+                                    border-radius: 12px; border-left: 3px solid var(--warning);">
+                            <div style="display: flex; align-items: flex-start; gap: 10px;">
+                                <i class="fas fa-exclamation-triangle" style="color: var(--warning); font-size: 16px;"></i>
+                                <div>
+                                    <p style="color: var(--charcoal); font-size: 13px; margin: 0 0 4px 0;">
+                                        <strong>Important:</strong>
+                                    </p>
+                                    <p style="color: var(--muted); font-size: 12px; margin: 0;">
+                                        This action cannot be undone. The applicant will be notified of this rejection along with the reason provided.
+                                        Please ensure the reason is clear and constructive.
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div style="display: flex; gap: 16px; margin-top: 24px;">
+                            <a href="{% url 'admin_adoption_requests' %}" 
+                               style="flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+                                      padding: 12px; background: white; border: 1px solid var(--border);
+                                      color: var(--charcoal); text-decoration: none; border-radius: 12px;
+                                      font-weight: 500; font-size: 14px; transition: all 0.2s;">
+                                <i class="fas fa-times"></i>
+                                Cancel
+                            </a>
+                            <button type="submit" id="submitBtn"
+                                    style="flex: 1; padding: 12px; background: var(--danger); color: white;
+                                           border: none; border-radius: 12px; font-weight: 600; font-size: 14px;
+                                           font-family: 'DM Sans', sans-serif; cursor: pointer;
+                                           transition: all 0.2s;">
+                                <i class="fas fa-check-circle" style="margin-right: 8px;"></i>
+                                Submit Rejection
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Input focus styles */
+    textarea:focus {
+        border-color: var(--danger) !important;
+        box-shadow: 0 0 0 3px rgba(224,85,85,0.1);
+        outline: none;
+    }
+    
+    /* Button hover effects */
+    #submitBtn:hover {
+        background: #c0392b !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(192,57,43,0.3);
+    }
+    
+    a[href*="admin_adoption_requests"]:hover {
+        background: var(--cream) !important;
+        transform: translateY(-2px);
+        border-color: var(--danger) !important;
+        color: var(--danger) !important;
+    }
+    
+    /* Suggested reason buttons hover */
+    button[onclick*="setReason"]:hover {
+        background: var(--amber) !important;
+        border-color: var(--amber) !important;
+        color: white !important;
+        transform: translateY(-2px);
+        transition: all 0.2s;
+    }
+    
+    /* Loading animation */
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .loading {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid var(--danger);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 8px;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 640px) {
+        .request-details {
+            grid-template-columns: 1fr !important;
+            gap: 12px;
+        }
+        
+        .suggested-reasons {
+            flex-direction: column;
+        }
+        
+        .suggested-reasons button {
+            width: 100%;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<script>
+    // Set reason from suggested buttons
+    function setReason(reason) {
+        const textarea = document.getElementById('rejectionReason');
+        if (textarea) {
+            textarea.value = reason;
+            textarea.focus();
+        }
+    }
+    
+    // Form validation and loading state
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.getElementById('rejectForm');
+        const submitBtn = document.getElementById('submitBtn');
+        const textarea = document.getElementById('rejectionReason');
+        
+        if (form && submitBtn) {
+            form.addEventListener('submit', function(e) {
+                const reason = textarea.value.trim();
+                
+                if (!reason) {
+                    e.preventDefault();
+                    alert('Please provide a reason for rejecting this adoption request');
+                    textarea.focus();
+                    return false;
+                }
+                
+                if (reason.length < 10) {
+                    e.preventDefault();
+                    alert('Please provide a more detailed reason (at least 10 characters)');
+                    textarea.focus();
+                    return false;
+                }
+                
+                if (reason.length > 500) {
+                    e.preventDefault();
+                    alert('Reason is too long. Please keep it under 500 characters.');
+                    textarea.focus();
+                    return false;
+                }
+                
+                // Add loading state
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<span class="loading"></span> Submitting...';
+                submitBtn.disabled = true;
+                
+                return true;
+            });
+        }
+        
+        // Auto-focus on textarea
+        if (textarea) {
+            textarea.focus();
+        }
+        
+        // Character counter
+        if (textarea) {
+            const counter = document.createElement('div');
+            counter.style.cssText = 'font-size: 11px; color: var(--muted); margin-top: 4px; text-align: right;';
+            counter.innerHTML = '<span id="charCount">0</span>/500 characters';
+            textarea.parentNode.appendChild(counter);
+            
+            const charCountSpan = document.getElementById('charCount');
+            
+            textarea.addEventListener('input', function() {
+                const length = this.value.length;
+                charCountSpan.textContent = length;
+                
+                if (length > 500) {
+                    charCountSpan.style.color = 'var(--danger)';
+                } else if (length > 400) {
+                    charCountSpan.style.color = 'var(--warning)';
+                } else {
+                    charCountSpan.style.color = 'var(--muted)';
+                }
+            });
+            
+            // Trigger initial count
+            const event = new Event('input');
+            textarea.dispatchEvent(event);
+        }
+    });
+</script>
+
+{% endblock %}

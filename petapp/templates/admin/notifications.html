@@ -1,0 +1,330 @@
+{% extends 'admin/admin_index.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <!-- Page Header -->
+        <div style="text-align: center; margin-bottom: 40px;">
+            <p class="dash-section-label">Alert Center</p>
+            <h2 class="dash-section-title" style="margin-bottom: 10px;">
+                Stock <span>Notifications</span>
+                {% if notifications %}
+                <span style="display: inline-block; background: var(--amber); color: white; 
+                             font-size: 14px; padding: 4px 12px; border-radius: 30px; 
+                             margin-left: 12px; vertical-align: middle;">
+                    {{ notifications|length }} Alert{{ notifications|length|pluralize }}
+                </span>
+                {% endif %}
+            </h2>
+            <p style="color: var(--muted); font-size: 14px;">
+                Monitor low stock and out-of-stock products that need your attention
+            </p>
+        </div>
+
+        <!-- Mark All Button -->
+        {% if notifications %}
+        <div style="display: flex; justify-content: flex-end; margin-bottom: 24px;">
+            <a href="{% url 'mark_all_notifications_read' %}" 
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+                      background: var(--charcoal); color: white; text-decoration: none; border-radius: 10px;
+                      font-size: 13px; font-weight: 500; transition: all 0.2s;">
+                <i class="fas fa-check-double"></i>
+                Mark All as Read
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- Notifications List -->
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+            {% for notification in notifications %}
+            <div class="notification-card {% if not notification.is_read %}unread{% endif %}"
+                 style="background: white; border-radius: 20px; border: 1px solid var(--border); 
+                        overflow: hidden; transition: all 0.3s; box-shadow: var(--shadow);">
+                
+                <div style="padding: 24px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+                        <!-- Left Content -->
+                        <div style="flex: 1;">
+                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                                {% if notification.notification_type == 'out_of_stock' %}
+                                    <div style="width: 40px; height: 40px; background: #ffe5e5; 
+                                                border-radius: 12px; display: flex; align-items: center; 
+                                                justify-content: center;">
+                                        <i class="fas fa-exclamation-triangle" style="color: var(--danger); font-size: 20px;"></i>
+                                    </div>
+                                    <h5 style="margin: 0; color: var(--danger); font-family: 'Playfair Display', serif;">
+                                        Out of Stock Alert
+                                    </h5>
+                                {% elif notification.notification_type == 'low_stock' %}
+                                    <div style="width: 40px; height: 40px; background: #fff3e0; 
+                                                border-radius: 12px; display: flex; align-items: center; 
+                                                justify-content: center;">
+                                        <i class="fas fa-exclamation-circle" style="color: #f39c12; font-size: 20px;"></i>
+                                    </div>
+                                    <h5 style="margin: 0; color: #f39c12; font-family: 'Playfair Display', serif;">
+                                        Low Stock Alert
+                                    </h5>
+                                {% else %}
+                                    <div style="width: 40px; height: 40px; background: #e8f5e9; 
+                                                border-radius: 12px; display: flex; align-items: center; 
+                                                justify-content: center;">
+                                        <i class="fas fa-check-circle" style="color: var(--sage); font-size: 20px;"></i>
+                                    </div>
+                                    <h5 style="margin: 0; color: var(--sage); font-family: 'Playfair Display', serif;">
+                                        Stock Update
+                                    </h5>
+                                {% endif %}
+                            </div>
+                            
+                            <div style="margin-bottom: 12px;">
+                                <strong style="color: var(--charcoal); font-size: 16px;">{{ notification.product.name }}</strong>
+                                <div style="display: inline-flex; align-items: center; gap: 6px; margin-left: 12px;">
+                                    {% if notification.product.quantity == 0 %}
+                                    <span style="background: var(--danger); color: white; padding: 2px 8px; 
+                                                border-radius: 20px; font-size: 10px; font-weight: 600;">
+                                        Stock: 0
+                                    </span>
+                                    {% else %}
+                                    <span style="background: #f39c12; color: white; padding: 2px 8px; 
+                                                border-radius: 20px; font-size: 10px; font-weight: 600;">
+                                        Stock: {{ notification.product.quantity }}
+                                    </span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <p style="color: var(--muted); font-size: 14px; line-height: 1.6; margin-bottom: 12px;">
+                                {{ notification.message }}
+                            </p>
+                            
+                            <div style="display: flex; align-items: center; gap: 16px; flex-wrap: wrap;">
+                                <small style="color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 4px;">
+                                    <i class="far fa-calendar-alt"></i>
+                                    {{ notification.created_at|date:"F d, Y" }}
+                                </small>
+                                <small style="color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 4px;">
+                                    <i class="far fa-clock"></i>
+                                    {{ notification.created_at|date:"h:i A" }}
+                                </small>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Button -->
+                        <div>
+                            {% if not notification.is_read %}
+                            <a href="{% url 'mark_notification_read' notification.id %}" 
+                               style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+                                      background: var(--amber); color: white; text-decoration: none; border-radius: 10px;
+                                      font-size: 13px; font-weight: 500; transition: all 0.2s;">
+                                <i class="fas fa-check"></i>
+                                Mark as Read
+                            </a>
+                            {% else %}
+                            <div style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+                                        background: #e8f5e9; border-radius: 20px;">
+                                <i class="fas fa-check-circle" style="color: var(--sage);"></i>
+                                <span style="color: var(--sage); font-size: 12px; font-weight: 500;">Read</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <!-- Empty State -->
+            <div style="text-align: center; padding: 80px 20px; background: white; border-radius: 24px; 
+                        border: 1px solid var(--border);">
+                <i class="fas fa-bell-slash" style="font-size: 64px; color: var(--muted); margin-bottom: 20px;"></i>
+                <h3 style="color: var(--charcoal); margin-bottom: 12px;">No Notifications</h3>
+                <p style="color: var(--muted); margin-bottom: 24px;">
+                    All products are in stock. You'll be notified when products run low or out of stock.
+                </p>
+                <a href="{% url 'product_list' %}" 
+                   style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px;
+                          background: var(--amber); color: white; text-decoration: none; border-radius: 12px;
+                          font-weight: 600; transition: all 0.2s;">
+                    <i class="fas fa-box"></i>
+                    View Products
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Quick Stats -->
+        {% if notifications %}
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 40px;">
+            <div style="background: white; border-radius: 16px; border: 1px solid var(--border); padding: 20px; text-align: center;">
+                <div style="background: #ffe5e5; width: 48px; height: 48px; border-radius: 12px; 
+                            display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                    <i class="fas fa-exclamation-triangle" style="color: var(--danger); font-size: 24px;"></i>
+                </div>
+                <h4 style="color: var(--charcoal); font-size: 24px; margin: 0;">{{ out_of_stock_count|default:"0" }}</h4>
+                <p style="color: var(--muted); font-size: 13px; margin: 5px 0 0;">Out of Stock</p>
+            </div>
+            
+            <div style="background: white; border-radius: 16px; border: 1px solid var(--border); padding: 20px; text-align: center;">
+                <div style="background: #fff3e0; width: 48px; height: 48px; border-radius: 12px; 
+                            display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                    <i class="fas fa-exclamation-circle" style="color: #f39c12; font-size: 24px;"></i>
+                </div>
+                <h4 style="color: var(--charcoal); font-size: 24px; margin: 0;">{{ low_stock_count|default:"0" }}</h4>
+                <p style="color: var(--muted); font-size: 13px; margin: 5px 0 0;">Low Stock</p>
+            </div>
+            
+            <div style="background: white; border-radius: 16px; border: 1px solid var(--border); padding: 20px; text-align: center;">
+                <div style="background: #e8f5e9; width: 48px; height: 48px; border-radius: 12px; 
+                            display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                    <i class="fas fa-envelope-open" style="color: var(--sage); font-size: 24px;"></i>
+                </div>
+                <h4 style="color: var(--charcoal); font-size: 24px; margin: 0;">{{ unread_count|default:"0" }}</h4>
+                <p style="color: var(--muted); font-size: 13px; margin: 5px 0 0;">Unread Alerts</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Quick Actions -->
+        <div style="margin-top: 32px; text-align: center;">
+            <a href="{% url 'product_list' %}" 
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+                      background: white; border: 1px solid var(--border); border-radius: 10px;
+                      color: var(--charcoal); text-decoration: none; font-size: 14px; font-weight: 500;
+                      transition: all 0.2s;">
+                <i class="fas fa-box"></i>
+                View All Products
+            </a>
+            <span style="margin: 0 12px; color: var(--border);">|</span>
+            <a href="{% url 'add_product' %}" 
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+                      background: white; border: 1px solid var(--border); border-radius: 10px;
+                      color: var(--charcoal); text-decoration: none; font-size: 14px; font-weight: 500;
+                      transition: all 0.2s;">
+                <i class="fas fa-plus-circle"></i>
+                Add New Product
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .notification-card.unread {
+        border-left: 4px solid var(--danger) !important;
+    }
+
+    /* Notification card hover effect */
+    .notification-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg) !important;
+        transition: all 0.3s;
+    }
+    
+    /* Mark as Read button hover */
+    a[href*="mark_notification_read"]:hover {
+        background: var(--amber-dark) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(232,149,74,0.3);
+    }
+    
+    /* Mark All button hover */
+    a[href*="mark_all_notifications_read"]:hover {
+        background: #2c3e50 !important;
+        transform: translateY(-2px);
+    }
+    
+    /* Statistics cards hover */
+    .stat-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        transition: all 0.3s;
+    }
+    
+    /* Unread notification pulse animation */
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.7; }
+        100% { opacity: 1; }
+    }
+    
+    .unread-indicator {
+        animation: pulse 2s ease-in-out infinite;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .stats-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .notification-card {
+            padding: 16px !important;
+        }
+        
+        .notification-header {
+            flex-direction: column;
+            align-items: flex-start !important;
+        }
+        
+        .quick-actions {
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .quick-actions a {
+            width: 100%;
+            justify-content: center;
+        }
+    }
+</style>
+
+<script>
+    // Add hover effect to notification cards
+    document.querySelectorAll('.notification-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = 'var(--shadow-lg)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'var(--shadow)';
+        });
+    });
+    
+    // Add hover effect to statistics cards
+    document.querySelectorAll('.stat-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = 'var(--shadow-lg)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        });
+    });
+    
+    // Auto-refresh notifications every 30 seconds (optional)
+    let autoRefresh = false; // Set to true if you want auto-refresh
+    
+    if (autoRefresh) {
+        setInterval(function() {
+            location.reload();
+        }, 30000);
+    }
+    
+    // Animate new notifications
+    document.addEventListener('DOMContentLoaded', function() {
+        const unreadNotifications = document.querySelectorAll('.notification-card.unread');
+        unreadNotifications.forEach((notification, index) => {
+            setTimeout(() => {
+                notification.style.animation = 'pulse 2s ease-in-out';
+            }, index * 200);
+        });
+        
+        // Auto-scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+</script>
+
+{% endblock %}

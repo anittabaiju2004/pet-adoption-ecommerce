@@ -1,0 +1,425 @@
+{% extends "admin/admin_index.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <!-- Page Header -->
+        <div style="text-align: center; margin-bottom: 40px;">
+            <p class="dash-section-label">Adoption Management</p>
+            <h2 class="dash-section-title" style="margin-bottom: 10px;">Adoption <span>Requests</span></h2>
+            <p style="color: var(--muted); font-size: 14px;">
+                Review and manage adoption applications from potential pet parents
+            </p>
+        </div>
+
+        <!-- Summary Cards -->
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px;">
+            <div style="background: white; border-radius: 16px; border: 1px solid var(--border); padding: 20px; text-align: center;">
+                <div style="background: #e3f2fd; width: 48px; height: 48px; border-radius: 12px; 
+                            display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                    <i class="fas fa-clipboard-list" style="color: #3498db; font-size: 24px;"></i>
+                </div>
+                <h4 style="color: var(--charcoal); font-size: 28px; margin: 0;">{{ total_requests|default:"0" }}</h4>
+                <p style="color: var(--muted); font-size: 13px; margin: 5px 0 0;">Total Requests</p>
+            </div>
+            
+            <div style="background: white; border-radius: 16px; border: 1px solid var(--border); padding: 20px; text-align: center;">
+                <div style="background: #fff3e0; width: 48px; height: 48px; border-radius: 12px; 
+                            display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                    <i class="fas fa-clock" style="color: #f39c12; font-size: 24px;"></i>
+                </div>
+                <h4 style="color: var(--charcoal); font-size: 28px; margin: 0;">{{ pending_count|default:"0" }}</h4>
+                <p style="color: var(--muted); font-size: 13px; margin: 5px 0 0;">Pending</p>
+            </div>
+            
+            <div style="background: white; border-radius: 16px; border: 1px solid var(--border); padding: 20px; text-align: center;">
+                <div style="background: #e8f5e9; width: 48px; height: 48px; border-radius: 12px; 
+                            display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                    <i class="fas fa-check-circle" style="color: var(--sage); font-size: 24px;"></i>
+                </div>
+                <h4 style="color: var(--charcoal); font-size: 28px; margin: 0;">{{ approved_count|default:"0" }}</h4>
+                <p style="color: var(--muted); font-size: 13px; margin: 5px 0 0;">Approved</p>
+            </div>
+            
+            <div style="background: white; border-radius: 16px; border: 1px solid var(--border); padding: 20px; text-align: center;">
+                <div style="background: #ffe5e5; width: 48px; height: 48px; border-radius: 12px; 
+                            display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+                    <i class="fas fa-times-circle" style="color: var(--danger); font-size: 24px;"></i>
+                </div>
+                <h4 style="color: var(--charcoal); font-size: 28px; margin: 0;">{{ rejected_count|default:"0" }}</h4>
+                <p style="color: var(--muted); font-size: 13px; margin: 5px 0 0;">Rejected</p>
+            </div>
+        </div>
+
+        <!-- Adoption Requests Table -->
+        <div style="background: white; border-radius: 24px; border: 1px solid var(--border); 
+                    box-shadow: var(--shadow); overflow: hidden;">
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: var(--charcoal); border-bottom: 2px solid var(--amber);">
+                            <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                <i class="fas fa-user"></i> User
+                            </th>
+                            <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                <i class="fas fa-paw"></i> Pet
+                            </th>
+                            <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                <i class="fas fa-phone"></i> Contact
+                            </th>
+                            <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                <i class="fas fa-map-marker-alt"></i> Address
+                            </th>
+                            <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                <i class="fas fa-comment"></i> Message
+                            </th>
+                            <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                <i class="fas fa-comment"></i> Reject Reason
+                            </th>
+                            <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                <i class="fas fa-calendar-alt"></i> Date
+                            </th>
+                            <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                <i class="fas fa-chart-line"></i> Status
+                            </th>
+                            <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                <i class="fas fa-cog"></i> Action
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in requests %}
+                        <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;">
+                            <td style="padding: 16px 20px;">
+                                <div style="display: flex; align-items: center; gap: 10px;">
+                                    {% if r.user.profile_photo %}
+                                    <img src="{{ r.user.profile_photo.url }}" 
+                                         style="width: 36px; height: 36px; border-radius: 50%; object-fit: cover;">
+                                    {% else %}
+                                    <div style="width: 36px; height: 36px; background: var(--cream); border-radius: 50%;
+                                                display: flex; align-items: center; justify-content: center;">
+                                        <i class="fas fa-user" style="color: var(--amber);"></i>
+                                    </div>
+                                    {% endif %}
+                                    <div>
+                                        <strong style="color: var(--charcoal);">{{ r.user.name }}</strong>
+                                        <br>
+                                        <small style="color: var(--muted); font-size: 11px;">{{ r.user.email }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="padding: 16px 20px;">
+                                <div style="display: flex; align-items: center; gap: 8px;">
+                                    {% with r.pet.images.first as img %}
+                                        {% if img %}
+                                        <img src="{{ img.image.url }}" 
+                                             style="width: 40px; height: 40px; border-radius: 8px; object-fit: cover;">
+                                        {% else %}
+                                        <div style="width: 40px; height: 40px; background: var(--cream); border-radius: 8px;
+                                                    display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-dog" style="color: var(--amber);"></i>
+                                        </div>
+                                        {% endif %}
+                                    {% endwith %}
+                                    <div>
+                                        <strong style="color: var(--charcoal);">{{ r.pet.name }}</strong>
+                                        <br>
+                                        <small style="color: var(--muted); font-size: 11px;">{{ r.pet.breed|default:"Mixed" }}</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="padding: 16px 20px;">
+                                <div>
+                                    <i class="fas fa-phone" style="color: var(--amber); font-size: 12px;"></i>
+                                    <span style="color: var(--charcoal); font-size: 13px;">{{ r.phone }}</span>
+                                </div>
+                            </td>
+                            <td style="padding: 16px 20px; max-width: 200px;">
+                                <div style="color: var(--charcoal); font-size: 13px; line-height: 1.4;">
+                                    {{ r.address|truncatechars:50 }}
+                                </div>
+                            </td>
+                            <td style="padding: 16px 20px; max-width: 200px;">
+                                <div style="color: var(--muted); font-size: 12px; line-height: 1.4;">
+                                    {{ r.message|truncatechars:60|default:"No message" }}
+                                </div>
+                            </td>
+                            <td style="padding: 16px 20px; max-width: 200px;">
+                                <div style="color: var(--muted); font-size: 12px; line-height: 1.4;">
+                                    {{ r.reject_reason|truncatechars:60|default:"No message" }}
+                                </div>
+                            </td>
+                            <td style="padding: 16px 20px;">
+                                <div>
+                                    <div style="color: var(--brown); font-size: 12px; font-weight: 500;">
+                                        {{ r.request_date|date:"d M Y" }}
+                                    </div>
+                                    <small style="color: var(--muted); font-size: 10px;">
+                                        {{ r.request_date|date:"h:i A" }}
+                                    </small>
+                                </div>
+                            </td>
+                            <td style="padding: 16px 20px;">
+                                {% if r.status == "Pending" %}
+                                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; 
+                                            background: #fff3e0; border-radius: 20px;">
+                                    <i class="fas fa-clock" style="color: #f39c12; font-size: 11px;"></i>
+                                    <span style="color: #f39c12; font-weight: 500; font-size: 12px;">Pending</span>
+                                </div>
+                                {% elif r.status == "Approved" %}
+                                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; 
+                                            background: #e8f5e9; border-radius: 20px;">
+                                    <i class="fas fa-check-circle" style="color: var(--sage); font-size: 11px;"></i>
+                                    <span style="color: var(--sage); font-weight: 500; font-size: 12px;">Approved</span>
+                                </div>
+                                {% else %}
+                                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; 
+                                            background: #ffe5e5; border-radius: 20px;">
+                                    <i class="fas fa-times-circle" style="color: var(--danger); font-size: 11px;"></i>
+                                    <span style="color: var(--danger); font-weight: 500; font-size: 12px;">Rejected</span>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 16px 20px;">
+                                {% if r.status == "Pending" %}
+                                <div style="display: flex; gap: 8px;">
+                                    <button onclick="openApproveModal(parseInt('{{ r.id }}'), '{{ r.user.name|escapejs }}', '{{ r.pet.name|escapejs }}')"
+                                            style="background: var(--sage); color: white; border: none; 
+                                                   padding: 6px 12px; border-radius: 8px; cursor: pointer;
+                                                   font-size: 12px; font-weight: 500; transition: all 0.2s;">
+                                        <i class="fas fa-check"></i> Approve
+                                    </button>
+                                    <button onclick="openRejectModal(parseInt('{{ r.id }}'), '{{ r.user.name|escapejs }}', '{{ r.pet.name|escapejs }}')"
+                                            style="background: var(--danger); color: white; border: none; 
+                                                   padding: 6px 12px; border-radius: 8px; cursor: pointer;
+                                                   font-size: 12px; font-weight: 500; transition: all 0.2s;">
+                                        <i class="fas fa-times"></i> Reject
+                                    </button>
+                                </div>
+                                {% else %}
+                                <span style="color: var(--muted); font-size: 12px; display: flex; align-items: center; gap: 6px;">
+                                    <i class="fas fa-lock"></i> No action
+                                </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="8" style="padding: 60px 20px; text-align: center;">
+                                <div style="text-align: center;">
+                                    <i class="fas fa-inbox" style="font-size: 64px; color: var(--muted); margin-bottom: 16px;"></i>
+                                    <h3 style="color: var(--charcoal); font-size: 20px; margin-bottom: 8px;">No Adoption Requests</h3>
+                                    <p style="color: var(--muted); font-size: 14px;">
+                                        There are no pending adoption requests at the moment.
+                                    </p>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Approve Modal -->
+<div id="approveModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                            background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; 
+                            justify-content: center;">
+    <div style="background: white; border-radius: 24px; max-width: 500px; width: 90%; 
+                box-shadow: var(--shadow-lg); overflow: hidden;">
+        <div style="padding: 24px 28px; background: var(--sage);">
+            <h3 style="margin: 0; color: white; font-family: 'Playfair Display', serif;">
+                <i class="fas fa-check-circle"></i> Approve Adoption
+            </h3>
+        </div>
+        <div style="padding: 28px;">
+            <p style="color: var(--charcoal); margin-bottom: 20px;">
+                Are you sure you want to approve the adoption request for <strong id="approvePetName"></strong> 
+                from <strong id="approveUserName"></strong>?
+            </p>
+            <p style="color: var(--muted); font-size: 13px; margin-bottom: 24px;">
+                This will notify the user that their request has been approved and they can proceed with the adoption process.
+            </p>
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button onclick="closeApproveModal()"
+                        style="padding: 10px 20px; background: white; border: 1px solid var(--border);
+                               border-radius: 8px; cursor: pointer; font-weight: 500;">
+                    Cancel
+                </button>
+                <a href="#" id="approveLink" 
+                   style="padding: 10px 24px; background: var(--sage); color: white; 
+                          text-decoration: none; border-radius: 8px; font-weight: 500;">
+                    Confirm Approve
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Reject Modal with Reason -->
+<div id="rejectModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                            background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; 
+                            justify-content: center;">
+    <div style="background: white; border-radius: 24px; max-width: 500px; width: 90%; 
+                box-shadow: var(--shadow-lg); overflow: hidden;">
+        <div style="padding: 24px 28px; background: var(--danger);">
+            <h3 style="margin: 0; color: white; font-family: 'Playfair Display', serif;">
+                <i class="fas fa-times-circle"></i> Reject Adoption
+            </h3>
+        </div>
+        <form method="POST" action="" id="rejectForm">
+            {% csrf_token %}
+            <div style="padding: 28px;">
+                <p style="color: var(--charcoal); margin-bottom: 16px;">
+                    Are you sure you want to reject the adoption request for <strong id="rejectPetName"></strong> 
+                    from <strong id="rejectUserName"></strong>?
+                </p>
+                <div style="margin-bottom: 24px;">
+                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 13px;">
+                        Rejection Reason *
+                    </label>
+                    <textarea name="reject_reason" id="rejectReason" rows="3" required
+                              style="width: 100%; padding: 12px; border: 1px solid var(--border); 
+                                     border-radius: 12px; font-size: 13px; font-family: 'DM Sans', sans-serif;
+                                     resize: vertical;"
+                              placeholder="Please provide a reason for rejection..."></textarea>
+                </div>
+                <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                    <button type="button" onclick="closeRejectModal()"
+                            style="padding: 10px 20px; background: white; border: 1px solid var(--border);
+                                   border-radius: 8px; cursor: pointer; font-weight: 500;">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                            style="padding: 10px 24px; background: var(--danger); color: white; 
+                                   border: none; border-radius: 8px; cursor: pointer; font-weight: 500;">
+                        Confirm Reject
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+    /* Table row hover effect */
+    tbody tr:hover {
+        background: var(--cream);
+        cursor: pointer;
+    }
+    
+    /* Button hover effects */
+    button:hover {
+        transform: translateY(-2px);
+        transition: all 0.2s;
+    }
+    
+    button:active {
+        transform: translateY(0);
+    }
+    
+    /* Modal animations */
+    #approveModal, #rejectModal {
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    /* Summary cards hover */
+    .summary-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+        transition: all 0.3s;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .summary-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+        }
+        
+        table td, table th {
+            padding: 12px !important;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<script>
+    let currentRequestId = null;
+    
+    function openApproveModal(requestId, userName, petName) {
+        currentRequestId = requestId;
+        document.getElementById('approvePetName').textContent = petName;
+        document.getElementById('approveUserName').textContent = userName;
+        document.getElementById('approveLink').href = `/approve_adoption/${requestId}/`;
+        document.getElementById('approveModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeApproveModal() {
+        document.getElementById('approveModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+    
+    function openRejectModal(requestId, userName, petName) {
+        currentRequestId = requestId;
+        document.getElementById('rejectPetName').textContent = petName;
+        document.getElementById('rejectUserName').textContent = userName;
+        document.getElementById('rejectForm').action = `/reject_adoption/${requestId}/`;
+        document.getElementById('rejectModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeRejectModal() {
+        document.getElementById('rejectModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+        document.getElementById('rejectReason').value = '';
+    }
+    
+    // Close modals on escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeApproveModal();
+            closeRejectModal();
+        }
+    });
+    
+    // Close modals on click outside
+    document.getElementById('approveModal').addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeApproveModal();
+        }
+    });
+    
+    document.getElementById('rejectModal').addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeRejectModal();
+        }
+    });
+    
+    // Add hover effect to summary cards
+    document.querySelectorAll('.summary-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = 'var(--shadow-lg)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        });
+    });
+</script>
+
+{% endblock %}

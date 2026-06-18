@@ -1,0 +1,373 @@
+{% extends 'admin/admin_index.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <div style="max-width: 1000px; margin: 0 auto;">
+            <!-- Page Header -->
+            <div style="text-align: center; margin-bottom: 40px;">
+                <p class="dash-section-label">Pet Category Management</p>
+                <h2 class="dash-section-title" style="margin-bottom: 10px;">Manage Pet <span>Categories</span></h2>
+                <p style="color: var(--muted); font-size: 14px;">
+                    Organize pets by categories like Dogs, Cats, Birds, etc.
+                </p>
+            </div>
+
+            <!-- Add Category Card -->
+            <div style="background: white; border-radius: 24px; border: 1px solid var(--border); 
+                        box-shadow: var(--shadow); overflow: hidden; margin-bottom: 40px;">
+                <div style="padding: 24px 28px; background: linear-gradient(135deg, var(--charcoal) 0%, #2c3e50 100%);
+                            border-bottom: 3px solid var(--amber);">
+                    <h5 style="margin: 0; color: white; font-family: 'Playfair Display', serif;">
+                        <i class="fas fa-plus-circle" style="margin-right: 10px;"></i>
+                        Add New Category
+                    </h5>
+                </div>
+                <div style="padding: 28px;">
+                    <form method="POST" action="{% url 'add_pet_category' %}" id="addCategoryForm">
+                        {% csrf_token %}
+                        
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                <i class="fas fa-tag" style="color: var(--amber); margin-right: 8px;"></i>
+                                Category Name *
+                            </label>
+                            <input type="text" name="name" id="categoryName" 
+                                   placeholder="Enter category name (e.g., Dogs, Cats, Birds)"
+                                   style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                          border-radius: 12px; font-size: 14px; transition: all 0.2s;"
+                                   required>
+                        </div>
+                        
+                        <div style="margin-bottom: 24px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                <i class="fas fa-align-left" style="color: var(--amber); margin-right: 8px;"></i>
+                                Description
+                            </label>
+                            <textarea name="description" id="categoryDescription" rows="3" 
+                                      placeholder="Enter category description (optional)"
+                                      style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                             border-radius: 12px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+                                             resize: vertical;"></textarea>
+                            <small style="color: var(--muted); font-size: 12px; margin-top: 6px; display: block;">
+                                <i class="fas fa-info-circle"></i> Provide a brief description of this pet category
+                            </small>
+                        </div>
+                        
+                        <div style="display: flex; justify-content: center;">
+                            <button type="submit" id="addCategoryBtn"
+                                    style="padding: 12px 32px; background: var(--amber); color: white;
+                                           border: none; border-radius: 12px; font-weight: 600; font-size: 14px;
+                                           font-family: 'DM Sans', sans-serif; cursor: pointer;
+                                           transition: all 0.2s; box-shadow: 0 4px 12px rgba(232,149,74,0.3);">
+                                <i class="fas fa-plus-circle" style="margin-right: 8px;"></i>
+                                Add Category
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Category List Card -->
+            <div style="background: white; border-radius: 24px; border: 1px solid var(--border); 
+                        box-shadow: var(--shadow); overflow: hidden;">
+                <div style="padding: 20px 28px; background: var(--cream); border-bottom: 1px solid var(--border);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+                        <h5 style="margin: 0; font-family: 'Playfair Display', serif; color: var(--charcoal);">
+                            <i class="fas fa-list" style="color: var(--amber); margin-right: 10px;"></i>
+                            Category List
+                        </h5>
+                        <div style="display: inline-flex; align-items: center; gap: 8px; background: white; 
+                                    padding: 6px 12px; border-radius: 20px; border: 1px solid var(--border);">
+                            <i class="fas fa-folder-open" style="color: var(--amber);"></i>
+                            <span style="color: var(--charcoal); font-weight: 500;">Total: {{ categories|length }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div style="overflow-x: auto;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background: var(--charcoal); border-bottom: 2px solid var(--amber);">
+                                <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                    <i class="fas fa-hashtag"></i> ID
+                                </th>
+                                <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                    <i class="fas fa-tag"></i> Category Name
+                                </th>
+                                <th style="padding: 16px 20px; text-align: left; color: white; font-weight: 600; font-size: 13px;">
+                                    <i class="fas fa-align-left"></i> Description
+                                </th>
+                                <th style="padding: 16px 20px; text-align: center; color: white; font-weight: 600; font-size: 13px;">
+                                    <i class="fas fa-cog"></i> Actions
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for category in categories %}
+                            <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;">
+                                <td style="padding: 16px 20px; color: var(--muted); font-weight: 500;">
+                                    #{{ category.id }}
+                                </td>
+                                <td style="padding: 16px 20px;">
+                                    <div style="display: flex; align-items: center; gap: 10px;">
+                                        <div style="width: 32px; height: 32px; background: var(--cream); 
+                                                    border-radius: 8px; display: flex; align-items: center; 
+                                                    justify-content: center;">
+                                            <i class="fas fa-folder" style="color: var(--amber); font-size: 14px;"></i>
+                                        </div>
+                                        <strong style="color: var(--charcoal);">{{ category.name }}</strong>
+                                    </div>
+                                </td>
+                                <td style="padding: 16px 20px; color: var(--muted); font-size: 13px; max-width: 300px;">
+                                    {{ category.description|truncatechars:80|default:"<span style='color: #ccc;'>No description</span>" }}
+                                </td>
+                                <td style="padding: 16px 20px; text-align: center;">
+                                    <div style="display: flex; gap: 8px; justify-content: center;">
+                                        <a href="{% url 'edit_pet_category' category.id %}" 
+                                           style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+                                                  background: #f39c12; color: white; text-decoration: none; border-radius: 8px;
+                                                  font-size: 12px; font-weight: 500; transition: all 0.2s;">
+                                            <i class="fas fa-edit"></i>
+                                            Edit
+                                        </a>
+                                        <button onclick="openDeleteModal(parseInt('{{ category.id }}'), '{{ category.name|escapejs }}')"
+                                                style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+                                                       background: var(--danger); color: white; border: none; border-radius: 8px;
+                                                       font-size: 12px; font-weight: 500; cursor: pointer; transition: all 0.2s;">
+                                            <i class="fas fa-trash-alt"></i>
+                                            Delete
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="4" style="padding: 60px 20px; text-align: center;">
+                                    <div style="text-align: center;">
+                                        <i class="fas fa-folder-open" style="font-size: 64px; color: var(--muted); margin-bottom: 16px;"></i>
+                                        <h3 style="color: var(--charcoal); font-size: 20px; margin-bottom: 8px;">No Categories Found</h3>
+                                        <p style="color: var(--muted); font-size: 14px;">
+                                            Start by adding your first pet category using the form above.
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Quick Tips -->
+            <div style="margin-top: 32px; padding: 20px; background: var(--cream); border-radius: 16px;">
+                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                    <i class="fas fa-lightbulb" style="color: var(--amber); font-size: 20px;"></i>
+                    <div>
+                        <h5 style="color: var(--charcoal); margin: 0 0 8px 0; font-size: 14px;">Category Management Tips:</h5>
+                        <ul style="margin: 0; padding-left: 20px; color: var(--muted); font-size: 13px;">
+                            <li>Use clear, descriptive names for categories (e.g., "Dogs", "Cats", "Small Animals")</li>
+                            <li>Categories help users filter and find pets they're interested in</li>
+                            <li>You can edit or delete categories at any time</li>
+                            <li>Deleting a category will not delete pets, but they will become uncategorized</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                            background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; 
+                            justify-content: center;">
+    <div style="background: white; border-radius: 24px; max-width: 450px; width: 90%; 
+                box-shadow: var(--shadow-lg); overflow: hidden;">
+        <div style="padding: 24px 28px; background: var(--danger);">
+            <h3 style="margin: 0; color: white; font-family: 'Playfair Display', serif;">
+                <i class="fas fa-exclamation-triangle"></i> Delete Category
+            </h3>
+        </div>
+        <div style="padding: 28px;">
+            <p style="color: var(--charcoal); margin-bottom: 12px;">
+                Are you sure you want to delete the category <strong id="deleteCategoryName"></strong>?
+            </p>
+            <div style="background: #fff3e0; border-left: 3px solid var(--warning); padding: 12px; margin-bottom: 24px;">
+                <p style="color: var(--brown); font-size: 13px; margin: 0;">
+                    <i class="fas fa-info-circle"></i> 
+                    <strong>Note:</strong> Pets in this category will remain but will become uncategorized.
+                    This action cannot be undone.
+                </p>
+            </div>
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button onclick="closeDeleteModal()"
+                        style="padding: 10px 20px; background: white; border: 1px solid var(--border);
+                               border-radius: 8px; cursor: pointer; font-weight: 500;">
+                    Cancel
+                </button>
+                <a href="#" id="deleteLink" 
+                   style="padding: 10px 24px; background: var(--danger); color: white; 
+                          text-decoration: none; border-radius: 8px; font-weight: 500;">
+                    Delete Category
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Input focus styles */
+    input:focus, textarea:focus {
+        border-color: var(--amber) !important;
+        box-shadow: 0 0 0 3px rgba(232,149,74,0.1);
+        outline: none;
+    }
+    
+    /* Button hover effects */
+    #addCategoryBtn:hover {
+        background: var(--amber-dark) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(232,149,74,0.4);
+    }
+    
+    a[href*="edit_pet_category"]:hover {
+        background: #e67e22 !important;
+        transform: translateY(-2px);
+    }
+    
+    button:hover {
+        transform: translateY(-2px);
+        transition: all 0.2s;
+    }
+    
+    button:active, a:active {
+        transform: translateY(0);
+    }
+    
+    /* Table row hover effect */
+    tbody tr:hover {
+        background: var(--cream);
+        transition: background 0.2s;
+    }
+    
+    /* Modal animations */
+    #deleteModal {
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    /* Loading animation */
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .loading {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid var(--amber);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 8px;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .ci > div > div {
+            padding: 0 16px;
+        }
+        
+        table td, table th {
+            padding: 12px !important;
+        }
+        
+        .action-buttons {
+            flex-direction: column;
+            gap: 8px;
+        }
+    }
+</style>
+
+<script>
+    let currentCategoryId = null;
+    
+    function openDeleteModal(categoryId, categoryName) {
+        currentCategoryId = categoryId;
+        document.getElementById('deleteCategoryName').textContent = categoryName;
+        document.getElementById('deleteLink').href = `/delete_pet_category/${categoryId}/`;
+        document.getElementById('deleteModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+    
+    // Close modal on escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeDeleteModal();
+        }
+    });
+    
+    // Close modal on click outside
+    document.getElementById('deleteModal').addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeDeleteModal();
+        }
+    });
+    
+    // Form validation and loading state
+    document.addEventListener('DOMContentLoaded', function() {
+        const addForm = document.getElementById('addCategoryForm');
+        const addBtn = document.getElementById('addCategoryBtn');
+        
+        if (addForm && addBtn) {
+            addForm.addEventListener('submit', function(e) {
+                const categoryName = document.getElementById('categoryName').value.trim();
+                
+                if (!categoryName) {
+                    e.preventDefault();
+                    alert('Please enter a category name');
+                    return false;
+                }
+                
+                if (categoryName.length < 2) {
+                    e.preventDefault();
+                    alert('Category name must be at least 2 characters long');
+                    return false;
+                }
+                
+                if (categoryName.length > 50) {
+                    e.preventDefault();
+                    alert('Category name must be less than 50 characters');
+                    return false;
+                }
+                
+                // Add loading state
+                const originalText = addBtn.innerHTML;
+                addBtn.innerHTML = '<span class="loading"></span> Adding Category...';
+                addBtn.disabled = true;
+                
+                return true;
+            });
+        }
+        
+        // Auto-focus on category name input
+        const categoryNameInput = document.getElementById('categoryName');
+        if (categoryNameInput) {
+            categoryNameInput.focus();
+        }
+    });
+</script>
+
+{% endblock %}

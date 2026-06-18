@@ -1,0 +1,268 @@
+{% extends "admin/admin_index.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <!-- Page Header -->
+        <div style="text-align: center; margin-bottom: 40px;">
+            <p class="dash-section-label">Product Management</p>
+            <h2 class="dash-section-title" style="margin-bottom: 10px;">Product <span>Categories</span></h2>
+            <p style="color: var(--muted); font-size: 14px;">
+                Manage product categories to organize your store inventory
+            </p>
+        </div>
+
+        <!-- Add Category Button and Stats -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px;">
+            <div>
+                <div style="display: inline-flex; align-items: center; gap: 8px; background: var(--cream); 
+                            padding: 8px 16px; border-radius: 12px;">
+                    <i class="fas fa-tags" style="color: var(--amber);"></i>
+                    <span style="color: var(--charcoal); font-weight: 500;">Total Categories: {{ categories|length }}</span>
+                </div>
+            </div>
+            <a href="{% url 'add_category' %}" 
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+                      background: var(--amber); color: white; text-decoration: none; border-radius: 10px;
+                      font-weight: 600; font-size: 14px; transition: all 0.2s;
+                      box-shadow: 0 2px 8px rgba(232,149,74,0.3);">
+                <i class="fas fa-plus-circle"></i>
+                Add New Category
+            </a>
+        </div>
+
+        <!-- Categories Table -->
+        <div style="background: white; border-radius: 24px; border: 1px solid var(--border); 
+                    box-shadow: var(--shadow); overflow: hidden;">
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: var(--charcoal); border-bottom: 2px solid var(--amber);">
+                            <th style="padding: 18px 20px; text-align: left; color: white; font-weight: 600; font-size: 14px;">
+                                <i class="fas fa-tag" style="margin-right: 8px;"></i>Category Name
+                            </th>
+                            <th style="padding: 18px 20px; text-align: center; color: white; font-weight: 600; font-size: 14px;">
+                                <i class="fas fa-cog" style="margin-right: 8px;"></i>Actions
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in categories %}
+                        <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;">
+                            <td style="padding: 18px 20px;">
+                                <div style="display: flex; align-items: center; gap: 12px;">
+                                    <div style="width: 40px; height: 40px; background: var(--cream); 
+                                                border-radius: 10px; display: flex; align-items: center; 
+                                                justify-content: center;">
+                                        <i class="fas fa-folder" style="color: var(--amber); font-size: 18px;"></i>
+                                    </div>
+                                    <div>
+                                        <strong style="color: var(--charcoal); font-size: 15px;">{{ c.name }}</strong>
+                                        <br>
+                                        <small style="color: var(--muted); font-size: 11px;">
+                                            <i class="far fa-clock"></i> Created: {{ c.created_at|date:"d M Y"|default:"Recently" }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="padding: 18px 20px; text-align: center;">
+                                <div style="display: flex; gap: 10px; justify-content: center;">
+                                    <a href="{% url 'edit_category' c.id %}" 
+                                       style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+                                              background: #f39c12; color: white; text-decoration: none; border-radius: 8px;
+                                              font-size: 13px; font-weight: 500; transition: all 0.2s;">
+                                        <i class="fas fa-edit"></i>
+                                        Edit
+                                    </a>
+                                    <button onclick="openDeleteModal(parseInt('{{ c.id }}'), '{{ c.name|escapejs }}')"
+                                            style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+                                                   background: var(--danger); color: white; border: none; border-radius: 8px;
+                                                   font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s;">
+                                        <i class="fas fa-trash-alt"></i>
+                                        Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="2" style="padding: 60px 20px; text-align: center;">
+                                <div style="text-align: center;">
+                                    <i class="fas fa-folder-open" style="font-size: 64px; color: var(--muted); margin-bottom: 16px;"></i>
+                                    <h3 style="color: var(--charcoal); font-size: 20px; margin-bottom: 8px;">No Categories Found</h3>
+                                    <p style="color: var(--muted); font-size: 14px; margin-bottom: 24px;">
+                                        You haven't created any product categories yet.
+                                    </p>
+                                    <a href="{% url 'add_category' %}" 
+                                       style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+                                              background: var(--amber); color: white; text-decoration: none; border-radius: 10px;
+                                              font-weight: 600; transition: all 0.2s;">
+                                        <i class="fas fa-plus-circle"></i>
+                                        Create Your First Category
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Quick Tips -->
+        <div style="margin-top: 32px; padding: 20px; background: var(--cream); border-radius: 16px;">
+            <div style="display: flex; align-items: flex-start; gap: 12px;">
+                <i class="fas fa-lightbulb" style="color: var(--amber); font-size: 20px;"></i>
+                <div>
+                    <h5 style="color: var(--charcoal); margin: 0 0 8px 0; font-size: 14px;">Category Tips:</h5>
+                    <ul style="margin: 0; padding-left: 20px; color: var(--muted); font-size: 13px;">
+                        <li>Categories help users find products more easily</li>
+                        <li>Use clear, descriptive names (e.g., "Dog Food", "Cat Toys", "Accessories")</li>
+                        <li>Products without categories will not appear in category filters</li>
+                        <li>Deleting a category will not delete products, but they will become uncategorized</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Confirmation Modal -->
+<div id="deleteModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                            background: rgba(0,0,0,0.5); z-index: 9999; align-items: center; 
+                            justify-content: center;">
+    <div style="background: white; border-radius: 24px; max-width: 450px; width: 90%; 
+                box-shadow: var(--shadow-lg); overflow: hidden;">
+        <div style="padding: 24px 28px; background: var(--danger);">
+            <h3 style="margin: 0; color: white; font-family: 'Playfair Display', serif;">
+                <i class="fas fa-exclamation-triangle"></i> Delete Category
+            </h3>
+        </div>
+        <div style="padding: 28px;">
+            <p style="color: var(--charcoal); margin-bottom: 12px;">
+                Are you sure you want to delete the category <strong id="deleteCategoryName"></strong>?
+            </p>
+            <div style="background: #fff3e0; border-left: 3px solid var(--warning); padding: 12px; margin-bottom: 24px;">
+                <p style="color: var(--brown); font-size: 13px; margin: 0;">
+                    <i class="fas fa-info-circle"></i> 
+                    <strong>Note:</strong> Products in this category will remain but will become uncategorized.
+                    This action cannot be undone.
+                </p>
+            </div>
+            <div style="display: flex; gap: 12px; justify-content: flex-end;">
+                <button onclick="closeDeleteModal()"
+                        style="padding: 10px 20px; background: white; border: 1px solid var(--border);
+                               border-radius: 8px; cursor: pointer; font-weight: 500;">
+                    Cancel
+                </button>
+                <a href="#" id="deleteLink" 
+                   style="padding: 10px 24px; background: var(--danger); color: white; 
+                          text-decoration: none; border-radius: 8px; font-weight: 500;">
+                    Delete Category
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Table row hover effect */
+    tbody tr:hover {
+        background: var(--cream);
+        transition: background 0.2s;
+    }
+    
+    /* Button hover effects */
+    a[href*="add_category"]:hover {
+        background: var(--amber-dark) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(232,149,74,0.4);
+    }
+    
+    a[href*="edit_category"]:hover {
+        background: #e67e22 !important;
+        transform: translateY(-2px);
+    }
+    
+    button:hover {
+        transform: translateY(-2px);
+        transition: all 0.2s;
+    }
+    
+    button:active, a:active {
+        transform: translateY(0);
+    }
+    
+    /* Modal animations */
+    #deleteModal {
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    /* Responsive design */
+    @media (max-width: 640px) {
+        .action-buttons {
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        table td, table th {
+            padding: 12px !important;
+        }
+        
+        .category-name {
+            flex-direction: column;
+            text-align: center;
+        }
+    }
+</style>
+
+<script>
+    let currentCategoryId = null;
+    
+    function openDeleteModal(categoryId, categoryName) {
+        currentCategoryId = categoryId;
+        document.getElementById('deleteCategoryName').textContent = categoryName;
+        document.getElementById('deleteLink').href = `/delete_category/${categoryId}/`;
+        document.getElementById('deleteModal').style.display = 'flex';
+        document.body.style.overflow = 'hidden';
+    }
+    
+    function closeDeleteModal() {
+        document.getElementById('deleteModal').style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+    
+    // Close modal on escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeDeleteModal();
+        }
+    });
+    
+    // Close modal on click outside
+    document.getElementById('deleteModal').addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeDeleteModal();
+        }
+    });
+    
+    // Add hover effect to table rows
+    document.querySelectorAll('tbody tr').forEach(row => {
+        row.addEventListener('mouseenter', function() {
+            this.style.background = 'var(--cream)';
+        });
+        
+        row.addEventListener('mouseleave', function() {
+            this.style.background = '';
+        });
+    });
+</script>
+
+{% endblock %}

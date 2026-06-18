@@ -1,0 +1,471 @@
+{% extends "admin/admin_index.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <div style="max-width: 800px; margin: 0 auto;">
+            <!-- Page Header -->
+            <div style="margin-bottom: 32px;">
+                <a href="{% url 'product_list' %}" 
+                   style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px;
+                          background: white; border: 1px solid var(--border); border-radius: 8px;
+                          color: var(--charcoal); text-decoration: none; font-size: 13px; font-weight: 500;
+                          transition: all 0.2s; margin-bottom: 24px;">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Product List
+                </a>
+                <div style="text-align: center;">
+                    <p class="dash-section-label">Product Management</p>
+                    <h2 class="dash-section-title" style="margin-bottom: 10px;">Add New <span>Product</span></h2>
+                    <p style="color: var(--muted); font-size: 14px;">
+                        Add pet products, accessories, food, and supplies to your store
+                    </p>
+                </div>
+            </div>
+
+            <!-- Add Product Form Card -->
+            <div style="background: white; border-radius: 24px; border: 1px solid var(--border); 
+                        box-shadow: var(--shadow); overflow: hidden;">
+                
+                <div style="padding: 32px 28px;">
+                    <form method="POST" enctype="multipart/form-data" id="addProductForm">
+                        {% csrf_token %}
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                            <!-- Left Column -->
+                            <div>
+                                <!-- Product Name -->
+                                <div style="margin-bottom: 20px;">
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                        <i class="fas fa-box" style="color: var(--amber); margin-right: 8px;"></i>
+                                        Product Name *
+                                    </label>
+                                    <input type="text" name="name" id="productName" 
+                                           placeholder="Enter product name"
+                                           style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                                  border-radius: 12px; font-size: 14px; transition: all 0.2s;
+                                                  font-family: 'DM Sans', sans-serif;"
+                                           required>
+                                </div>
+
+                                <!-- Product Category -->
+                                <div style="margin-bottom: 20px;">
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                        <i class="fas fa-tag" style="color: var(--amber); margin-right: 8px;"></i>
+                                        Category *
+                                    </label>
+                                    <select name="category" id="productCategory" 
+                                            style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                                   border-radius: 12px; font-size: 14px; font-family: 'DM Sans', sans-serif;"
+                                            required>
+                                        <option value="">Select Category</option>
+                                        {% for c in categories %}
+                                        <option value="{{ c.id }}">{{ c.name }}</option>
+                                        {% endfor %}
+                                    </select>
+                                </div>
+
+                                <!-- Price -->
+                                <div style="margin-bottom: 20px;">
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                        <i class="fas fa-rupee-sign" style="color: var(--amber); margin-right: 8px;"></i>
+                                        Price (₹) *
+                                    </label>
+                                    <input type="number" name="price" id="productPrice" 
+                                           placeholder="Enter product price"
+                                           style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                                  border-radius: 12px; font-size: 14px; transition: all 0.2s;"
+                                           min="0" step="0.01" required>
+                                </div>
+                            </div>
+
+                            <!-- Right Column -->
+                            <div>
+                                <!-- Quantity -->
+                                <div style="margin-bottom: 20px;">
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                        <i class="fas fa-cubes" style="color: var(--amber); margin-right: 8px;"></i>
+                                        Stock Quantity *
+                                    </label>
+                                    <input type="number" name="quantity" id="productQuantity" 
+                                           placeholder="Enter available quantity"
+                                           style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                                  border-radius: 12px; font-size: 14px; transition: all 0.2s;"
+                                           min="0" required>
+                                    <small style="color: var(--muted); font-size: 12px; margin-top: 4px; display: block;">
+                                        <i class="fas fa-info-circle"></i> Set to 0 if out of stock
+                                    </small>
+                                </div>
+
+                                <!-- Stock Alert (Optional) -->
+                                <div style="margin-bottom: 20px;">
+                                    <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                        <i class="fas fa-bell" style="color: var(--amber); margin-right: 8px;"></i>
+                                        Low Stock Alert
+                                    </label>
+                                    <input type="number" name="low_stock_threshold" id="lowStockThreshold" 
+                                           placeholder="Alert when stock below (e.g., 5)"
+                                           style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                                  border-radius: 12px; font-size: 14px; transition: all 0.2s;"
+                                           min="0">
+                                    <small style="color: var(--muted); font-size: 12px; margin-top: 4px; display: block;">
+                                        Optional: Get notified when stock falls below this number
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- delivery_date (Full Width) -->
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                <i class="fas fa-truck" style="color: var(--amber); margin-right: 8px;"></i>
+                                Delivery Date
+                            </label>
+                            <input type="date" name="delivery_date" id="deliveryDate" 
+                                   style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                          border-radius: 12px; font-size: 14px; transition: all 0.2s;">
+                        </div>
+                        <!-- Description (Full Width) -->
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                <i class="fas fa-align-left" style="color: var(--amber); margin-right: 8px;"></i>
+                                Product Description
+                            </label>
+                            <textarea name="description" id="productDescription" rows="4" 
+                                      placeholder="Describe the product features, benefits, usage instructions, etc."
+                                      style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                             border-radius: 12px; font-size: 14px; font-family: 'DM Sans', sans-serif;
+                                             resize: vertical;"></textarea>
+                        </div>
+
+                        <!-- Product Images Upload -->
+                        <div style="margin-bottom: 28px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                <i class="fas fa-images" style="color: var(--amber); margin-right: 8px;"></i>
+                                Product Images
+                            </label>
+                            <div style="border: 2px dashed var(--border); border-radius: 12px; padding: 24px; 
+                                        text-align: center; background: var(--cream); transition: all 0.2s;
+                                        cursor: pointer;" id="uploadArea">
+                                <input type="file" name="images" id="productImages" multiple 
+                                       style="display: none;" accept="image/*">
+                                <i class="fas fa-cloud-upload-alt" style="font-size: 48px; color: var(--amber); margin-bottom: 12px;"></i>
+                                <p style="color: var(--muted); font-size: 14px; margin: 0;">
+                                    <strong style="color: var(--amber);">Click to upload</strong> or drag and drop
+                                </p>
+                                <p style="color: var(--muted); font-size: 12px; margin: 8px 0 0 0;">
+                                    PNG, JPG, JPEG (Max. 2MB each)
+                                </p>
+                            </div>
+                            <div id="previewContainer" style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px;"></div>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" id="submitBtn"
+                                style="width: 100%; padding: 14px; background: var(--amber); color: white;
+                                       border: none; border-radius: 12px; font-weight: 600; font-size: 15px;
+                                       font-family: 'DM Sans', sans-serif; cursor: pointer;
+                                       transition: all 0.2s; box-shadow: 0 4px 12px rgba(232,149,74,0.3);">
+                            <i class="fas fa-plus-circle" style="margin-right: 8px;"></i>
+                            Add Product
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Helpful Tips -->
+                <div style="border-top: 1px solid var(--border); padding: 20px 28px; background: var(--cream);">
+                    <div style="display: flex; align-items: flex-start; gap: 12px;">
+                        <i class="fas fa-lightbulb" style="color: var(--amber); font-size: 18px;"></i>
+                        <div>
+                            <p style="color: var(--charcoal); font-size: 13px; margin: 0 0 8px 0;">
+                                <strong>Product Tips:</strong>
+                            </p>
+                            <ul style="margin: 0; padding-left: 20px; color: var(--muted); font-size: 12px;">
+                                <li>Use clear, descriptive product names (e.g., "Premium Dog Food - 2kg")</li>
+                                <li>Set competitive prices based on market rates</li>
+                                <li>Upload high-quality images showing the product clearly</li>
+                                <li>Add detailed descriptions to help customers make informed decisions</li>
+                                <li>Update stock regularly to avoid overselling</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Input focus styles */
+    input:focus, select:focus, textarea:focus {
+        border-color: var(--amber) !important;
+        box-shadow: 0 0 0 3px rgba(232,149,74,0.1);
+        outline: none;
+    }
+    
+    /* Button hover effect */
+    #submitBtn:hover {
+        background: var(--amber-dark) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(232,149,74,0.4);
+    }
+    
+    /* Upload area hover */
+    #uploadArea:hover {
+        border-color: var(--amber) !important;
+        background: rgba(232,149,74,0.05);
+        transform: translateY(-2px);
+        transition: all 0.2s;
+    }
+    
+    /* Image preview styles */
+    .preview-image-wrapper {
+        position: relative;
+        display: inline-block;
+    }
+    
+    .preview-image {
+        width: 100px;
+        height: 100px;
+        object-fit: cover;
+        border-radius: 12px;
+        border: 2px solid var(--border);
+        transition: all 0.2s;
+    }
+    
+    .preview-image:hover {
+        transform: scale(1.05);
+        border-color: var(--amber);
+    }
+    
+    .remove-image-btn {
+        position: absolute;
+        top: -8px;
+        right: -8px;
+        background: var(--danger);
+        color: white;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: bold;
+        border: 2px solid white;
+        transition: all 0.2s;
+    }
+    
+    .remove-image-btn:hover {
+        background: #c0392b;
+        transform: scale(1.1);
+    }
+    
+    /* Loading animation */
+    @keyframes spin {
+        0% { transform: rotate(0deg); }
+        100% { transform: rotate(360deg); }
+    }
+    
+    .loading {
+        display: inline-block;
+        width: 16px;
+        height: 16px;
+        border: 2px solid #f3f3f3;
+        border-top: 2px solid var(--amber);
+        border-radius: 50%;
+        animation: spin 1s linear infinite;
+        margin-right: 8px;
+    }
+    
+    /* Back button hover */
+    a[href*="product_list"]:hover {
+        background: var(--cream) !important;
+        transform: translateY(-2px);
+        border-color: var(--amber) !important;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .form-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .ci > div > div {
+            padding: 0 16px;
+        }
+    }
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const fileInput = document.getElementById('productImages');
+        const previewContainer = document.getElementById('previewContainer');
+        const uploadArea = document.getElementById('uploadArea');
+        let filesArray = [];
+
+        // Click to upload
+        uploadArea.addEventListener('click', function() {
+            fileInput.click();
+        });
+
+        // File selection handler
+        fileInput.addEventListener("change", function (e) {
+            const files = Array.from(e.target.files);
+            
+            files.forEach(newFile => {
+                // Validate file size (2MB)
+                if (newFile.size > 2 * 1024 * 1024) {
+                    alert(`File ${newFile.name} is too large. Maximum size is 2MB.`);
+                    return;
+                }
+                
+                // Validate file type
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+                if (!validTypes.includes(newFile.type)) {
+                    alert(`File ${newFile.name} is not a valid image type. Please use PNG, JPG, or JPEG.`);
+                    return;
+                }
+                
+                filesArray.push(newFile);
+            });
+            
+            updatePreview();
+        });
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'var(--amber)';
+            uploadArea.style.background = 'rgba(232,149,74,0.05)';
+        });
+
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'var(--border)';
+            uploadArea.style.background = 'var(--cream)';
+        });
+
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'var(--border)';
+            uploadArea.style.background = 'var(--cream)';
+            
+            const files = Array.from(e.dataTransfer.files);
+            files.forEach(newFile => {
+                if (newFile.type.startsWith('image/')) {
+                    if (newFile.size <= 2 * 1024 * 1024) {
+                        filesArray.push(newFile);
+                    } else {
+                        alert(`File ${newFile.name} is too large. Maximum size is 2MB.`);
+                    }
+                } else {
+                    alert(`File ${newFile.name} is not an image.`);
+                }
+            });
+            
+            updatePreview();
+        });
+
+        function updatePreview() {
+            previewContainer.innerHTML = "";
+            
+            filesArray.forEach((file, index) => {
+                let reader = new FileReader();
+                
+                reader.onload = function (e) {
+                    let wrapper = document.createElement("div");
+                    wrapper.className = "preview-image-wrapper";
+                    wrapper.style.position = "relative";
+                    wrapper.style.display = "inline-block";
+                    wrapper.style.margin = "5px";
+                    
+                    let img = document.createElement("img");
+                    img.src = e.target.result;
+                    img.className = "preview-image";
+                    
+                    let removeBtn = document.createElement("button");
+                    removeBtn.className = "remove-image-btn";
+                    removeBtn.innerHTML = "&times;";
+                    removeBtn.type = "button";
+                    removeBtn.title = "Remove image";
+                    removeBtn.onclick = function() {
+                        removeImage(index);
+                    };
+                    
+                    wrapper.appendChild(img);
+                    wrapper.appendChild(removeBtn);
+                    previewContainer.appendChild(wrapper);
+                };
+                
+                reader.readAsDataURL(file);
+            });
+            
+            updateInputFiles();
+        }
+        
+        window.removeImage = function(index) {
+            filesArray.splice(index, 1);
+            updatePreview();
+        };
+        
+        function updateInputFiles() {
+            let dt = new DataTransfer();
+            filesArray.forEach(file => dt.items.add(file));
+            fileInput.files = dt.files;
+        }
+        
+        // Form validation
+        const form = document.getElementById('addProductForm');
+        const submitBtn = document.getElementById('submitBtn');
+        
+        if (form && submitBtn) {
+            form.addEventListener('submit', function(e) {
+                const productName = document.getElementById('productName').value.trim();
+                const productCategory = document.getElementById('productCategory').value;
+                const productPrice = document.getElementById('productPrice').value;
+                const productQuantity = document.getElementById('productQuantity').value;
+                
+                if (!productName) {
+                    e.preventDefault();
+                    alert('Please enter the product name');
+                    document.getElementById('productName').focus();
+                    return false;
+                }
+                
+                if (!productCategory) {
+                    e.preventDefault();
+                    alert('Please select a product category');
+                    document.getElementById('productCategory').focus();
+                    return false;
+                }
+                
+                if (!productPrice || parseFloat(productPrice) <= 0) {
+                    e.preventDefault();
+                    alert('Please enter a valid price (greater than 0)');
+                    document.getElementById('productPrice').focus();
+                    return false;
+                }
+                
+                if (productQuantity === '' || parseInt(productQuantity) < 0) {
+                    e.preventDefault();
+                    alert('Please enter a valid quantity (0 or greater)');
+                    document.getElementById('productQuantity').focus();
+                    return false;
+                }
+                
+                // Add loading state
+                const originalText = submitBtn.innerHTML;
+                submitBtn.innerHTML = '<span class="loading"></span> Adding Product...';
+                submitBtn.disabled = true;
+                
+                return true;
+            });
+        }
+    });
+</script>
+
+{% endblock %}

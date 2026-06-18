@@ -1,0 +1,292 @@
+{% extends "admin/admin_index.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <!-- Page Header -->
+        <div style="text-align: center; margin-bottom: 48px;">
+            <p class="dash-section-label">About Us</p>
+            <h2 class="dash-section-title" style="margin-bottom: 10px;">Pet<span>Nest</span> 🐾</h2>
+            <p style="color: var(--muted); font-size: 18px;">Adopt • Care • Love</p>
+            <div style="width: 80px; height: 3px; background: var(--amber); margin: 20px auto;"></div>
+        </div>
+
+        <!-- About Section -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-bottom: 80px; align-items: center;">
+            <div>
+                <img src="/static/img/about.png" alt="About PetNest" 
+                     style="width: 100%; border-radius: 24px; box-shadow: var(--shadow-lg);">
+            </div>
+            <div>
+                <h3 style="font-family: 'Playfair Display', serif; font-size: 1.8rem; color: var(--charcoal); margin-bottom: 20px;">
+                    Who We Are
+                </h3>
+                <p style="color: var(--muted); font-size: 16px; line-height: 1.8; margin-bottom: 24px;">
+                    PetNest is a complete pet adoption and pet product platform where users can find their perfect companion 
+                    and also shop for pet essentials. We believe every pet deserves a loving home and every pet parent 
+                    deserves the best resources to care for their furry friends.
+                </p>
+
+                <h3 style="font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--charcoal); margin-bottom: 16px;">
+                    Our Mission
+                </h3>
+                <p style="color: var(--muted); font-size: 16px; line-height: 1.8; margin-bottom: 24px;">
+                    To connect loving families with pets in need and provide everything required to care for them. 
+                    We strive to make the adoption process seamless, transparent, and joyful for both pets and adopters.
+                </p>
+
+                <h3 style="font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--charcoal); margin-bottom: 16px;">
+                    What We Offer
+                </h3>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-dog" style="color: var(--amber); font-size: 18px;"></i>
+                        <span style="color: var(--charcoal);">Pet Adoption System</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-store" style="color: var(--amber); font-size: 18px;"></i>
+                        <span style="color: var(--charcoal);">Pet Product Store</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-box" style="color: var(--amber); font-size: 18px;"></i>
+                        <span style="color: var(--charcoal);">Order & Payment Tracking</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-bell" style="color: var(--amber); font-size: 18px;"></i>
+                        <span style="color: var(--charcoal);">Real-time Notifications</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-star" style="color: var(--amber); font-size: 18px;"></i>
+                        <span style="color: var(--charcoal);">Feedback & Reviews</span>
+                    </div>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-shield-alt" style="color: var(--amber); font-size: 18px;"></i>
+                        <span style="color: var(--charcoal);">Secure Platform</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features Section -->
+        <div style="margin-bottom: 80px;">
+            <div style="text-align: center; margin-bottom: 48px;">
+                <p class="dash-section-label">Why Choose Us</p>
+                <h2 class="dash-section-title">Our <span>Features</span></h2>
+                <div style="width: 60px; height: 2px; background: var(--amber); margin: 16px auto 0;"></div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px;">
+                <!-- Feature 1 -->
+                <div style="background: white; border-radius: 20px; border: 1px solid var(--border); 
+                            padding: 32px 24px; text-align: center; transition: all 0.3s;
+                            box-shadow: var(--shadow);">
+                    <div style="width: 70px; height: 70px; background: #fef3e8; border-radius: 50%;
+                                display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-paw" style="font-size: 32px; color: var(--amber);"></i>
+                    </div>
+                    <h4 style="font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--charcoal); margin-bottom: 12px;">
+                        Easy Adoption
+                    </h4>
+                    <p style="color: var(--muted); font-size: 14px; line-height: 1.6;">
+                        Browse pets, send adoption requests, and track your application status easily with our streamlined process.
+                    </p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div style="background: white; border-radius: 20px; border: 1px solid var(--border); 
+                            padding: 32px 24px; text-align: center; transition: all 0.3s;
+                            box-shadow: var(--shadow);">
+                    <div style="width: 70px; height: 70px; background: #eef6ef; border-radius: 50%;
+                                display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-shopping-bag" style="font-size: 32px; color: var(--sage);"></i>
+                    </div>
+                    <h4 style="font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--charcoal); margin-bottom: 12px;">
+                        Pet Shop
+                    </h4>
+                    <p style="color: var(--muted); font-size: 14px; line-height: 1.6;">
+                        Buy premium food, accessories, toys, and health essentials for your beloved pets all in one place.
+                    </p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div style="background: white; border-radius: 20px; border: 1px solid var(--border); 
+                            padding: 32px 24px; text-align: center; transition: all 0.3s;
+                            box-shadow: var(--shadow);">
+                    <div style="width: 70px; height: 70px; background: #eef3fb; border-radius: 50%;
+                                display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-bell" style="font-size: 32px; color: #3498db;"></i>
+                    </div>
+                    <h4 style="font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--charcoal); margin-bottom: 12px;">
+                        Smart Notifications
+                    </h4>
+                    <p style="color: var(--muted); font-size: 14px; line-height: 1.6;">
+                        Get real-time updates about adoption status, order tracking, and important platform alerts.
+                    </p>
+                </div>
+
+                <!-- Feature 4 -->
+                <div style="background: white; border-radius: 20px; border: 1px solid var(--border); 
+                            padding: 32px 24px; text-align: center; transition: all 0.3s;
+                            box-shadow: var(--shadow);">
+                    <div style="width: 70px; height: 70px; background: #fdf0f0; border-radius: 50%;
+                                display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-heart" style="font-size: 32px; color: var(--danger);"></i>
+                    </div>
+                    <h4 style="font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--charcoal); margin-bottom: 12px;">
+                        Pet Care Tips
+                    </h4>
+                    <p style="color: var(--muted); font-size: 14px; line-height: 1.6;">
+                        Access expert advice on pet health, nutrition, training, and overall well-being.
+                    </p>
+                </div>
+
+                <!-- Feature 5 -->
+                <div style="background: white; border-radius: 20px; border: 1px solid var(--border); 
+                            padding: 32px 24px; text-align: center; transition: all 0.3s;
+                            box-shadow: var(--shadow);">
+                    <div style="width: 70px; height: 70px; background: #f3eefb; border-radius: 50%;
+                                display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-chart-line" style="font-size: 32px; color: #9b59b6;"></i>
+                    </div>
+                    <h4 style="font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--charcoal); margin-bottom: 12px;">
+                        Adoption Analytics
+                    </h4>
+                    <p style="color: var(--muted); font-size: 14px; line-height: 1.6;">
+                        Track adoption trends and statistics to understand the impact of pet adoption.
+                    </p>
+                </div>
+
+                <!-- Feature 6 -->
+                <div style="background: white; border-radius: 20px; border: 1px solid var(--border); 
+                            padding: 32px 24px; text-align: center; transition: all 0.3s;
+                            box-shadow: var(--shadow);">
+                    <div style="width: 70px; height: 70px; background: #eef8f6; border-radius: 50%;
+                                display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                        <i class="fas fa-headset" style="font-size: 32px; color: #1abc9c;"></i>
+                    </div>
+                    <h4 style="font-family: 'Playfair Display', serif; font-size: 1.3rem; color: var(--charcoal); margin-bottom: 12px;">
+                        24/7 Support
+                    </h4>
+                    <p style="color: var(--muted); font-size: 14px; line-height: 1.6;">
+                        Our dedicated support team is always ready to assist you with any questions or concerns.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Section -->
+        <div style="margin-bottom: 60px;">
+            <div style="text-align: center; margin-bottom: 48px;">
+                <p class="dash-section-label">Meet Our Team</p>
+                <h2 class="dash-section-title">Dedicated <span>Professionals</span></h2>
+                <div style="width: 60px; height: 2px; background: var(--amber); margin: 16px auto 0;"></div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px;">
+                <div style="text-align: center;">
+                    <div style="width: 120px; height: 120px; background: var(--cream); border-radius: 50%;
+                                display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+                                border: 3px solid var(--amber);">
+                        <i class="fas fa-user" style="font-size: 48px; color: var(--amber);"></i>
+                    </div>
+                    <h4 style="color: var(--charcoal); margin-bottom: 4px;">Mollie Ross</h4>
+                    <p style="color: var(--muted); font-size: 13px;">Founder & CEO</p>
+                </div>
+                <div style="text-align: center;">
+                    <div style="width: 120px; height: 120px; background: var(--cream); border-radius: 50%;
+                                display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+                                border: 3px solid var(--amber);">
+                        <i class="fas fa-user" style="font-size: 48px; color: var(--amber);"></i>
+                    </div>
+                    <h4 style="color: var(--charcoal); margin-bottom: 4px;">Jane Smith</h4>
+                    <p style="color: var(--muted); font-size: 13px;">Operations Manager</p>
+                </div>
+                <div style="text-align: center;">
+                    <div style="width: 120px; height: 120px; background: var(--cream); border-radius: 50%;
+                                display: flex; align-items: center; justify-content: center; margin: 0 auto 16px;
+                                border: 3px solid var(--amber);">
+                        <i class="fas fa-user" style="font-size: 48px; color: var(--amber);"></i>
+                    </div>
+                    <h4 style="color: var(--charcoal); margin-bottom: 4px;">Mike Johnson</h4>
+                    <p style="color: var(--muted); font-size: 13px;">Lead Veterinarian</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Stats Section -->
+        <div style="background: linear-gradient(135deg, var(--charcoal) 0%, #2c3e50 100%);
+                    border-radius: 24px; padding: 48px; text-align: center; margin-bottom: 40px;">
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 32px;">
+                <div>
+                    <div style="font-size: 36px; font-weight: 700; color: var(--amber);">500+</div>
+                    <div style="color: rgba(255,255,255,0.7); font-size: 14px;">Happy Pets Adopted</div>
+                </div>
+                <div>
+                    <div style="font-size: 36px; font-weight: 700; color: var(--amber);">1000+</div>
+                    <div style="color: rgba(255,255,255,0.7); font-size: 14px;">Products Sold</div>
+                </div>
+                <div>
+                    <div style="font-size: 36px; font-weight: 700; color: var(--amber);">300+</div>
+                    <div style="color: rgba(255,255,255,0.7); font-size: 14px;">Happy Customers</div>
+                </div>
+                <div>
+                    <div style="font-size: 36px; font-weight: 700; color: var(--amber);">4.8</div>
+                    <div style="color: rgba(255,255,255,0.7); font-size: 14px;">Rating ⭐</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Closing Message -->
+        <div style="text-align: center; padding: 40px 0;">
+            <i class="fas fa-heart" style="font-size: 48px; color: var(--amber); margin-bottom: 20px;"></i>
+            <h3 style="font-family: 'Playfair Display', serif; color: var(--charcoal); margin-bottom: 12px;">
+                Give a pet a loving home ❤️
+            </h3>
+            <p style="color: var(--muted); font-size: 16px;">
+                Because every pet deserves a family and every family deserves a pet.
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Hover effects for feature cards */
+    .feature-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-lg) !important;
+        transition: all 0.3s;
+    }
+    
+    /* Responsive design */
+    @media (max-width: 968px) {
+        .about-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .features-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .team-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+        }
+        
+        .offer-grid {
+            grid-template-columns: 1fr !important;
+        }
+    }
+    
+    @media (max-width: 640px) {
+        .stats-grid {
+            grid-template-columns: 1fr !important;
+        }
+    }
+</style>
+
+{% endblock %}

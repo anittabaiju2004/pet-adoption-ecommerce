@@ -1,0 +1,377 @@
+{% extends "user/user_index.html" %}
+
+{% block content %}
+
+<style>
+    /* ── BREADCRUMB HERO ── */
+    .adopt-hero {
+        background: linear-gradient(135deg, #fdf0e0 0%, #fce8d2 50%, #f9dfc6 100%);
+        padding: 36px 0 28px; position: relative; overflow: hidden;
+        border-bottom: 1px solid var(--border);
+    }
+    .adopt-hero::before {
+        content: ''; position: absolute; inset: 0;
+        background-image: radial-gradient(circle, rgba(107,79,58,0.05) 1px, transparent 1px);
+        background-size: 28px 28px; pointer-events: none;
+    }
+    .adopt-hero .ci { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .breadcrumb-nav { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    .breadcrumb-nav a { color: var(--amber); text-decoration: none; font-weight: 500; transition: color .2s; }
+    .breadcrumb-nav a:hover { color: var(--amber-dark); }
+    .breadcrumb-nav span { color: var(--muted); }
+    .breadcrumb-nav .current { color: var(--charcoal); font-weight: 600; }
+    .adopt-hero h1 { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--charcoal); }
+    .adopt-hero h1 span { color: var(--amber); }
+
+    /* ── MAIN SECTION ── */
+    .adopt-section { padding: 60px 0 80px; background: var(--warm-white); }
+    .adopt-grid {
+        display: grid; grid-template-columns: 1fr 1.15fr;
+        gap: 56px; align-items: start;
+    }
+
+    /* ── PET SUMMARY CARD ── */
+    .pet-summary {
+        background: white; border-radius: 20px;
+        border: 1px solid var(--border); overflow: hidden;
+        box-shadow: var(--shadow); position: sticky; top: 100px;
+    }
+    .pet-summary-img { height: 260px; overflow: hidden; position: relative; }
+    .pet-summary-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
+    .pet-summary:hover .pet-summary-img img { transform: scale(1.04); }
+    .pet-summary-img-placeholder {
+        width: 100%; height: 100%;
+        background: linear-gradient(135deg, #fde8c8, #f5c898, #e8a870);
+        display: flex; align-items: center; justify-content: center; font-size: 64px;
+    }
+    .pet-summary-badge {
+        position: absolute; top: 14px; left: 14px;
+        background: #eef6ef; color: var(--sage);
+        border: 1px solid var(--sage-light);
+        font-size: 12px; font-weight: 700;
+        padding: 4px 12px; border-radius: 100px;
+        display: flex; align-items: center; gap: 5px;
+    }
+    .badge-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sage); }
+
+    .pet-summary-body { padding: 24px 26px; }
+    .pet-summary-category {
+        font-size: 11.5px; text-transform: uppercase; letter-spacing: 1.5px;
+        color: var(--amber); font-weight: 600; margin-bottom: 6px;
+    }
+    .pet-summary-name {
+        font-family: 'Playfair Display', serif; font-size: 1.6rem;
+        font-weight: 700; color: var(--charcoal); margin-bottom: 16px;
+    }
+    .pet-summary-chips { display: flex; flex-direction: column; gap: 10px; margin-bottom: 18px; }
+    .summary-chip {
+        display: flex; align-items: center; gap: 10px;
+        font-size: 14px; color: var(--charcoal);
+    }
+    .summary-chip i { color: var(--amber); font-size: 13px; width: 16px; text-align: center; }
+    .summary-chip strong { font-weight: 600; }
+    .pet-summary-price {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: #fef3e8; color: var(--amber-dark);
+        border: 1px solid rgba(232,149,74,0.25);
+        padding: 7px 16px; border-radius: 100px;
+        font-size: 15px; font-weight: 700;
+    }
+    .pet-summary-note {
+        margin-top: 18px; padding: 14px 16px;
+        background: #eef6ef; border-radius: 10px;
+        border-left: 3px solid var(--sage);
+        font-size: 13.5px; color: var(--charcoal); line-height: 1.6;
+    }
+    .pet-summary-note i { color: var(--sage); margin-right: 6px; }
+
+    /* ── ADOPTION FORM CARD ── */
+    .adopt-card {
+        background: white; border-radius: 24px;
+        padding: 44px 42px;
+        box-shadow: 0 20px 60px rgba(61,53,48,0.1);
+        border: 1px solid var(--border);
+    }
+    .adopt-card-header { margin-bottom: 32px; }
+    .adopt-card-header .eyebrow {
+        font-size: 12.5px; text-transform: uppercase; letter-spacing: 2px;
+        color: var(--amber); font-weight: 600; margin-bottom: 8px;
+    }
+    .adopt-card-header h2 {
+        font-family: 'Playfair Display', serif; font-size: 1.9rem;
+        font-weight: 700; color: var(--charcoal); margin-bottom: 6px;
+    }
+    .adopt-card-header p { font-size: 15px; color: var(--muted); line-height: 1.65; }
+
+    /* Steps indicator */
+    .form-steps {
+        display: flex; align-items: center; gap: 0;
+        margin-bottom: 32px; padding: 18px 20px;
+        background: var(--cream); border-radius: 12px;
+        border: 1px solid var(--border);
+    }
+    .step { display: flex; align-items: center; gap: 8px; flex: 1; }
+    .step-num {
+        width: 28px; height: 28px; border-radius: 50%;
+        background: var(--amber); color: white;
+        font-size: 12px; font-weight: 700; flex-shrink: 0;
+        display: flex; align-items: center; justify-content: center;
+    }
+    .step-num.done { background: var(--sage); }
+    .step-text { font-size: 13px; font-weight: 600; color: var(--charcoal); }
+    .step-arrow { color: var(--muted); font-size: 12px; margin: 0 8px; }
+
+    /* Fields */
+    .field-group { margin-bottom: 20px; }
+    .field-group label {
+        display: block; font-size: 13.5px; font-weight: 600;
+        color: var(--charcoal); margin-bottom: 7px; letter-spacing: 0.2px;
+    }
+    .field-group label .req { color: var(--amber); margin-left: 3px; }
+    .field-wrap { position: relative; }
+    .field-wrap .fi {
+        position: absolute; left: 14px; top: 50%; transform: translateY(-50%);
+        color: var(--muted); font-size: 15px; pointer-events: none;
+    }
+    .field-wrap .fi.top { top: 16px; transform: none; }
+    .field-wrap input,
+    .field-wrap textarea {
+        width: 100%; padding: 12px 14px 12px 42px;
+        border: 1.5px solid var(--border); border-radius: 10px;
+        font-family: 'DM Sans', sans-serif; font-size: 15px;
+        color: var(--charcoal); background: var(--warm-white);
+        outline: none; transition: border-color .2s, box-shadow .2s;
+        resize: none;
+    }
+    .field-wrap textarea { min-height: 110px; padding-top: 13px; }
+    .field-wrap input:focus,
+    .field-wrap textarea:focus {
+        border-color: var(--amber);
+        box-shadow: 0 0 0 3px rgba(232,149,74,0.13);
+        background: white;
+    }
+    .field-wrap input::placeholder,
+    .field-wrap textarea::placeholder { color: #b8a898; }
+    .field-hint { font-size: 12.5px; color: var(--muted); margin-top: 5px; display: flex; align-items: center; gap: 5px; }
+    .field-hint i { color: var(--amber); font-size: 11px; }
+
+    /* Two-col row */
+    .fields-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    /* Divider */
+    .form-divider { height: 1px; background: var(--border); margin: 26px 0; }
+
+    /* Submit */
+    .btn-submit {
+        width: 100%; background: var(--amber); color: white;
+        border: none; padding: 16px; border-radius: 10px;
+        font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700;
+        cursor: pointer; transition: all .25s;
+        box-shadow: 0 4px 18px rgba(232,149,74,0.38);
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    .btn-submit:hover {
+        background: var(--amber-dark); transform: translateY(-2px);
+        box-shadow: 0 8px 26px rgba(232,149,74,0.44);
+    }
+    .btn-cancel {
+        display: block; text-align: center; margin-top: 14px;
+        font-size: 14.5px; color: var(--muted); text-decoration: none;
+        transition: color .2s;
+    }
+    .btn-cancel:hover { color: var(--charcoal); }
+
+    /* Trust row */
+    .trust-row {
+        display: flex; justify-content: center; gap: 20px;
+        margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--border);
+        flex-wrap: wrap;
+    }
+    .trust-item { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); font-weight: 500; }
+    .trust-item i { color: var(--sage); font-size: 13px; }
+
+    /* Shared */
+    .ci { max-width: 1300px; margin: 0 auto; padding: 0 28px; }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+        .adopt-grid { grid-template-columns: 1fr; gap: 36px; }
+        .pet-summary { position: static; }
+        .adopt-card { padding: 32px 26px; }
+    }
+    @media (max-width: 540px) {
+        .fields-row { grid-template-columns: 1fr; }
+        .adopt-card { padding: 24px 18px; border-radius: 18px; }
+        .form-steps { display: none; }
+        .trust-row { gap: 12px; }
+    }
+</style>
+
+<!-- ── BREADCRUMB HERO ── -->
+<div class="adopt-hero">
+    <div class="ci">
+        <nav class="breadcrumb-nav">
+            <a href="{% url 'user_index' %}">Home</a>
+            <span>/</span>
+            <a href="{% url 'search_pets' %}">Browse Pets</a>
+            <span>/</span>
+            <a href="{% url 'pet_detail' pet.id %}">{{ pet.name }}</a>
+            <span>/</span>
+            <span class="current">Adopt</span>
+        </nav>
+        <h1>Adoption <span>Request</span></h1>
+    </div>
+</div>
+
+<!-- ── MAIN SECTION ── -->
+<section class="adopt-section">
+    <div class="ci">
+        <div class="adopt-grid">
+
+            <!-- LEFT: Pet Summary -->
+            <div class="pet-summary">
+                <div class="pet-summary-img">
+                    {% if pet.images.first %}
+                        <img src="{{ pet.images.first.image.url }}" alt="{{ pet.name }}">
+                    {% else %}
+                        <div class="pet-summary-img-placeholder">🐾</div>
+                    {% endif %}
+                    <div class="pet-summary-badge">
+                        <span class="badge-dot"></span> Available
+                    </div>
+                </div>
+                <div class="pet-summary-body">
+                    <p class="pet-summary-category">{{ pet.category.name }}</p>
+                    <h3 class="pet-summary-name">{{ pet.name }}</h3>
+                    <div class="pet-summary-chips">
+                        <div class="summary-chip">
+                            <i class="fas fa-dna"></i>
+                            <span><strong>Breed:</strong> {{ pet.breed }}</span>
+                        </div>
+                        <div class="summary-chip">
+                            <i class="fas fa-birthday-cake"></i>
+                            <span><strong>Age:</strong> {{ pet.age }} year{{ pet.age|pluralize }}</span>
+                        </div>
+                        <div class="summary-chip">
+                            <i class="fas fa-syringe"></i>
+                            <span><strong>Vaccinated:</strong>
+                                <span 
+                                    {% if pet.vaccinated %}style="color:var(--sage);font-weight:600;"{% else %}style="color:var(--muted);font-weight:600;"{% endif %}>
+                                    {{ pet.vaccinated|yesno:"Yes ✓,No" }}
+                                </span>
+                            </span>
+                        </div>
+                    </div>
+                    {% if pet.price %}
+                    <div class="pet-summary-price">
+                        <i class="fas fa-tag" style="font-size:12px;"></i> ₹{{ pet.price }}
+                    </div>
+                    {% endif %}
+                    <div class="pet-summary-note">
+                        <i class="fas fa-info-circle"></i>
+                        Once submitted, your request will be reviewed and you'll be notified about the status.
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT: Form -->
+            <div class="adopt-card">
+                <div class="adopt-card-header">
+                    <p class="eyebrow">🐾 Adoption Form</p>
+                    <h2>Request to Adopt<br>{{ pet.name }}</h2>
+                    <p>Fill in your details below. We'll review your request and get back to you as soon as possible.</p>
+                </div>
+
+                <!-- Steps -->
+                <div class="form-steps">
+                    <div class="step">
+                        <div class="step-num done"><i class="fas fa-check" style="font-size:11px;"></i></div>
+                        <span class="step-text">Browse</span>
+                    </div>
+                    <span class="step-arrow">›</span>
+                    <div class="step">
+                        <div class="step-num done"><i class="fas fa-check" style="font-size:11px;"></i></div>
+                        <span class="step-text">View Pet</span>
+                    </div>
+                    <span class="step-arrow">›</span>
+                    <div class="step">
+                        <div class="step-num">3</div>
+                        <span class="step-text">Apply</span>
+                    </div>
+                    <span class="step-arrow">›</span>
+                    <div class="step">
+                        <div class="step-num" style="background:var(--border);color:var(--muted);">4</div>
+                        <span class="step-text" style="color:var(--muted);">Approved</span>
+                    </div>
+                </div>
+
+                <form method="POST" novalidate>
+                    {% csrf_token %}
+
+                    <!-- Name + Phone -->
+                    <div class="fields-row">
+                        <div class="field-group">
+                            <label>Full Name <span class="req">*</span></label>
+                            <div class="field-wrap">
+                                <i class="fas fa-user fi"></i>
+                                <input type="text" name="name"
+                                       value="{{ user.name }}"
+                                       placeholder="Your full name" required>
+                            </div>
+                        </div>
+                        <div class="field-group">
+                            <label>Phone Number <span class="req">*</span></label>
+                            <div class="field-wrap">
+                                <i class="fas fa-phone fi"></i>
+                                <input type="tel" name="phone"
+                                       value="{{ user.phone }}"
+                                       placeholder="+91 98765 43210" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Address -->
+                    <div class="field-group">
+                        <label>Address <span class="req">*</span></label>
+                        <div class="field-wrap">
+                            <i class="fas fa-map-marker-alt fi top"></i>
+                            <textarea name="address" placeholder="Your full address" required>{{ user.address }}</textarea>
+                        </div>
+                    </div>
+
+                    <!-- Message -->
+                    <div class="field-group">
+                        <label>Why do you want to adopt <strong>{{ pet.name }}</strong>? <span class="req">*</span></label>
+                        <div class="field-wrap">
+                            <i class="fas fa-heart fi top"></i>
+                            <textarea name="message"
+                                      placeholder="Tell us about yourself, your home environment, and why {{ pet.name }} would be a perfect fit..."
+                                      required></textarea>
+                        </div>
+                        <p class="field-hint"><i class="fas fa-lightbulb"></i> A thoughtful message improves your chances of approval.</p>
+                    </div>
+
+                    <div class="form-divider"></div>
+
+                    <button type="submit" class="btn-submit">
+                        <i class="fas fa-paper-plane"></i> Send Adoption Request
+                    </button>
+
+                    <a href="{% url 'pet_detail' pet.id %}" class="btn-cancel">
+                        ← Back to {{ pet.name }}'s profile
+                    </a>
+
+                    <!-- Trust -->
+                    <div class="trust-row">
+                        <div class="trust-item"><i class="fas fa-shield-alt"></i> Safe &amp; Secure</div>
+                        <div class="trust-item"><i class="fas fa-clock"></i> Quick Response</div>
+                        <div class="trust-item"><i class="fas fa-check-circle"></i> No Hidden Fees</div>
+                    </div>
+                </form>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

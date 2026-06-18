@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>PetNest — Dashboard</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --cream: #fdf6ee;
+            --warm-white: #fffbf5;
+            --amber: #e8954a;
+            --amber-light: #f5b07a;
+            --amber-dark: #c97730;
+            --sage: #7a9e7e;
+            --sage-light: #a8c4ab;
+            --charcoal: #3d3530;
+            --brown: #6b4f3a;
+            --muted: #8a7a70;
+            --border: #e8ddd4;
+            --shadow: 0 4px 24px rgba(61,53,48,0.08);
+            --shadow-lg: 0 12px 48px rgba(61,53,48,0.14);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body { font-family: 'DM Sans', sans-serif; background: var(--warm-white); color: var(--charcoal); overflow-x: hidden; }
+
+        /* ── TOPBAR ── */
+        .topbar { background: var(--cream); border-bottom: 1px solid var(--border); padding: 9px 0; }
+        .ci { max-width: 1300px; margin: 0 auto; padding: 0 28px; }
+        .topbar .ci { display: flex; justify-content: space-between; align-items: center; }
+        .topbar-links a { color: var(--muted); text-decoration: none; font-size: 13px; margin-right: 18px; transition: color .2s; }
+        .topbar-links a:hover { color: var(--amber); }
+        .topbar-social a { color: var(--muted); margin-left: 14px; font-size: 13px; transition: color .2s; }
+        .topbar-social a:hover { color: var(--amber); }
+
+        /* ── HEADER ── */
+        .site-header { background: var(--warm-white); border-bottom: 1px solid var(--border); padding: 16px 0; }
+        .site-header .ci { display: flex; justify-content: space-between; align-items: center; }
+        .brand { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; text-decoration: none; color: var(--charcoal); }
+        .brand span { color: var(--amber); }
+        .header-contact { display: flex; }
+        .hc-item { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 28px; border-right: 1px solid var(--border); }
+        .hc-item:last-child { border-right: none; padding-right: 0; }
+        .hc-item .lbl { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); }
+        .hc-item .val { font-size: 13.5px; font-weight: 600; color: var(--brown); }
+
+        /* ── NAVBAR ── */
+        .navbar { background: var(--charcoal); position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 16px rgba(61,53,48,0.2); }
+        .navbar .ci { display: flex; justify-content: space-between; align-items: center; }
+        .nav-brand-mobile { display: none; font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: white; text-decoration: none; }
+        .nav-brand-mobile span { color: var(--amber); }
+        .nav-links { display: flex; list-style: none; flex-wrap: wrap; }
+        .nav-links a {
+            display: block; padding: 17px 14px; color: rgba(255,255,255,0.7);
+            text-decoration: none; font-size: 13.5px; font-weight: 500;
+            transition: color .2s; position: relative; white-space: nowrap;
+        }
+        .nav-links a::after { content: ''; position: absolute; bottom: 0; left: 14px; right: 14px; height: 2px; background: var(--amber); transform: scaleX(0); transition: transform .2s; }
+        .nav-links a:hover, .nav-links a.active { color: white; }
+        .nav-links a:hover::after, .nav-links a.active::after { transform: scaleX(1); }
+
+        /* Notification bell */
+        .nav-bell { position: relative; display: flex; align-items: center; padding: 17px 14px; color: rgba(255,255,255,0.7); text-decoration: none; font-size: 16px; transition: color .2s; }
+        .nav-bell:hover { color: white; }
+        .bell-badge {
+            position: absolute; top: 10px; right: 6px;
+            background: #e05555; color: white; border-radius: 50%;
+            width: 18px; height: 18px; font-size: 10px; font-weight: 700;
+            display: flex; align-items: center; justify-content: center;
+            border: 2px solid var(--charcoal);
+        }
+
+        /* Dropdown */
+        .nav-dropdown { position: relative; }
+        .nav-dropdown-btn {
+            display: flex; align-items: center; gap: 5px;
+            padding: 17px 14px; color: rgba(255,255,255,0.7);
+            font-size: 13.5px; font-weight: 500; cursor: pointer;
+            background: none; border: none; font-family: 'DM Sans', sans-serif;
+            transition: color .2s; white-space: nowrap;
+        }
+        .nav-dropdown-btn:hover { color: white; }
+        .nav-dropdown-menu {
+            display: none; position: absolute; top: 100%; left: 0;
+            background: white; border-radius: 10px; min-width: 180px;
+            box-shadow: var(--shadow-lg); border: 1px solid var(--border);
+            padding: 8px 0; z-index: 200;
+        }
+        .nav-dropdown:hover .nav-dropdown-menu { display: block; }
+        .nav-dropdown-menu a { display: block; padding: 10px 18px; color: var(--charcoal); text-decoration: none; font-size: 14px; transition: background .15s, color .15s; }
+        .nav-dropdown-menu a:hover { background: var(--cream); color: var(--amber); }
+
+        /* Logout */
+        .nav-logout { display: flex; align-items: center; padding: 17px 14px; }
+        .btn-logout {
+            background: rgba(232,149,74,0.15); color: var(--amber-light);
+            border: 1px solid rgba(232,149,74,0.3); padding: 6px 16px;
+            border-radius: 6px; text-decoration: none; font-size: 13px;
+            font-weight: 600; transition: all .2s; white-space: nowrap;
+        }
+        .btn-logout:hover { background: var(--amber); color: white; border-color: var(--amber); }
+
+        /* ── MESSAGES ── */
+        .msg-wrap { max-width: 1300px; margin: 0 auto; padding: 0 28px; }
+        .msg-alert { background: #fff8ec; border: 1px solid #f5c478; border-radius: 8px; padding: 12px 18px; margin: 12px 0; display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--brown); }
+        .msg-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
+
+        /* ── DASHBOARD HERO ── */
+        .dash-hero {
+            background: linear-gradient(135deg, #fdf0e0 0%, #fce8d2 48%, #f9dfc6 100%);
+            padding: 60px 0 50px; position: relative; overflow: hidden;
+        }
+        .dash-hero::before {
+            content: ''; position: absolute; inset: 0;
+            background-image: radial-gradient(circle, rgba(107,79,58,0.06) 1px, transparent 1px);
+            background-size: 30px 30px; pointer-events: none;
+        }
+        .dash-hero-glow {
+            position: absolute; top: -80px; right: -80px;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(232,149,74,0.13) 0%, transparent 68%);
+            border-radius: 50%; pointer-events: none;
+        }
+        .dash-hero .ci { position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: center; gap: 30px; }
+        /* .dash-hero-text {} */
+        .dash-greeting { font-size: 13px; text-transform: uppercase; letter-spacing: 2px; color: var(--amber); font-weight: 600; margin-bottom: 10px; }
+        .dash-title { font-family: 'Playfair Display', serif; font-size: 2.8rem; font-weight: 700; color: var(--charcoal); line-height: 1.2; margin-bottom: 10px; }
+        .dash-title span { color: var(--amber); }
+        .dash-sub { font-size: 16px; color: var(--muted); line-height: 1.65; }
+        .dash-hero-stats { display: flex; gap: 0; flex-shrink: 0; }
+        .dash-stat {
+            background: white; border: 1px solid var(--border);
+            padding: 20px 28px; text-align: center;
+            border-right: none;
+        }
+        .dash-stat:first-child { border-radius: 14px 0 0 14px; }
+        .dash-stat:last-child { border-radius: 0 14px 14px 0; border-right: 1px solid var(--border); }
+        .dash-stat .num { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--charcoal); line-height: 1; }
+        .dash-stat .lbl { font-size: 12.5px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+        /* ── QUICK ACTIONS ── */
+        .quick-bar { background: var(--charcoal); padding: 0; }
+        .quick-bar .ci { display: flex; gap: 0; overflow-x: auto; }
+        .quick-link {
+            display: flex; align-items: center; gap: 8px;
+            padding: 14px 20px; color: rgba(255,255,255,0.68);
+            text-decoration: none; font-size: 13.5px; font-weight: 500;
+            border-right: 1px solid rgba(255,255,255,0.08); white-space: nowrap;
+            transition: all .2s;
+        }
+        .quick-link:hover { background: rgba(255,255,255,0.07); color: white; }
+        .quick-link i { font-size: 14px; }
+        .quick-link.highlight { color: var(--amber-light); }
+        .quick-link.highlight:hover { color: var(--amber); }
+
+        /* ── MAIN DASHBOARD ── */
+        .dashboard-section { padding: 70px 0 80px; background: var(--warm-white); }
+        .dash-section-label { font-size: 12.5px; text-transform: uppercase; letter-spacing: 2px; color: var(--amber); font-weight: 600; margin-bottom: 10px; }
+        .dash-section-title { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--charcoal); margin-bottom: 36px; }
+        .dash-section-title span { color: var(--amber); }
+
+        /* Card grid */
+        .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+
+        .dash-card {
+            background: white; border-radius: 18px;
+            border: 1px solid var(--border);
+            overflow: hidden;
+            transition: transform .3s, box-shadow .3s;
+            display: flex; flex-direction: column;
+        }
+        .dash-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+
+        /* Card top accent bar */
+        .dash-card::before {
+            content: ''; display: block; height: 4px;
+            background: linear-gradient(90deg, var(--amber), var(--amber-light));
+            transform: scaleX(0); transition: transform .3s; transform-origin: left;
+        }
+        .dash-card:hover::before { transform: scaleX(1); }
+
+        .dash-card-body { padding: 32px 28px; flex: 1; }
+        .dash-card-icon {
+            width: 56px; height: 56px; border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 26px; margin-bottom: 18px;
+            border: 1px solid transparent;
+        }
+        .icon-amber { background: #fef3e8; border-color: rgba(232,149,74,0.2); }
+        .icon-sage  { background: #eef6ef; border-color: rgba(122,158,126,0.2); }
+        .icon-blue  { background: #eef3fb; border-color: rgba(100,140,200,0.2); }
+        .icon-rose  { background: #fdf0f0; border-color: rgba(220,130,130,0.2); }
+        .icon-purple{ background: #f3eefb; border-color: rgba(160,120,220,0.2); }
+        .icon-teal  { background: #eef8f6; border-color: rgba(80,170,150,0.2); }
+
+        .dash-card-body h4 {
+            font-family: 'Playfair Display', serif; font-size: 1.2rem;
+            font-weight: 600; color: var(--charcoal); margin-bottom: 10px;
+        }
+        .dash-card-body p { font-size: 14.5px; color: var(--muted); line-height: 1.65; }
+
+        .dash-card-footer { padding: 0 28px 26px; }
+        .btn-card {
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            width: 100%; padding: 12px; border-radius: 9px;
+            text-decoration: none; font-size: 14px; font-weight: 600;
+            background: var(--amber); color: white; border: none;
+            transition: all .2s; box-shadow: 0 3px 12px rgba(232,149,74,0.3);
+        }
+        .btn-card:hover { background: var(--amber-dark); transform: translateY(-1px); box-shadow: 0 6px 18px rgba(232,149,74,0.38); }
+        .btn-card i { font-size: 13px; }
+
+        /* ── FOOTER ── */
+        .footer { background: #3d3530; color: rgba(255,255,255,0.78); padding: 65px 0 0; }
+        .footer .ci { display: grid; grid-template-columns: 1.5fr 1fr 1fr 1.2fr; gap: 48px; padding-bottom: 50px; }
+        .f-logo { font-family: 'Playfair Display', serif; font-size: 1.75rem; font-weight: 700; color: white; margin-bottom: 14px; }
+        .f-logo span { color: var(--amber); }
+        .f-brand p { font-size: 14px; line-height: 1.7; }
+        .f-social { display: flex; gap: 9px; margin-top: 18px; }
+        .f-social a { width: 34px; height: 34px; border: 1px solid rgba(255,255,255,0.18); border-radius: 50%; display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,0.65); font-size: 13px; text-decoration: none; transition: all .2s; }
+        .f-social a:hover { border-color: var(--amber); color: var(--amber); }
+        .f-col h5 { color: var(--amber-light); font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 18px; font-weight: 600; }
+        .f-contact-item { display: flex; gap: 9px; align-items: flex-start; font-size: 14px; margin-bottom: 11px; }
+        .f-contact-item i { color: var(--amber); margin-top: 2px; font-size: 13px; }
+        .f-links { list-style: none; }
+        .f-links li { margin-bottom: 9px; }
+        .f-links a { color: rgba(255,255,255,0.68); text-decoration: none; font-size: 14px; display: flex; align-items: center; gap: 7px; transition: color .2s, gap .2s; }
+        .f-links a i { font-size: 10px; color: var(--amber); }
+        .f-links a:hover { color: white; gap: 11px; }
+        .f-nl input { width: 100%; padding: 10px 13px; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.14); border-radius: 7px; color: white; font-family: 'DM Sans',sans-serif; font-size: 14px; margin-bottom: 9px; outline: none; }
+        .f-nl input::placeholder { color: rgba(255,255,255,0.38); }
+        .f-nl input:focus { border-color: var(--amber); }
+        .f-nl button { width: 100%; background: var(--amber); color: white; border: none; padding: 11px; border-radius: 7px; font-family: 'DM Sans',sans-serif; font-weight: 600; font-size: 14px; cursor: pointer; transition: background .2s; }
+        .f-nl button:hover { background: var(--amber-dark); }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.1); padding: 18px 28px; max-width: 1300px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .footer-bottom p { font-size: 13px; }
+        .footer-bottom a { color: var(--amber-light); text-decoration: none; }
+        .fb-links { display: flex; gap: 18px; list-style: none; }
+        .fb-links a { color: rgba(255,255,255,0.55); text-decoration: none; font-size: 13px; transition: color .2s; }
+        .fb-links a:hover { color: var(--amber-light); }
+
+        /* ── BACK TO TOP ── */
+        .btt { position: fixed; bottom: 28px; right: 28px; width: 42px; height: 42px; background: var(--amber); color: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; text-decoration: none; font-size: 17px; box-shadow: 0 4px 16px rgba(232,149,74,0.4); transition: all .2s; opacity: 0; pointer-events: none; }
+        .btt.show { opacity: 1; pointer-events: auto; }
+        .btt:hover { background: var(--amber-dark); transform: translateY(-3px); }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 1100px) {
+            .cards-grid { grid-template-columns: 1fr 1fr; }
+            .dash-hero .ci { flex-direction: column; align-items: flex-start; }
+            .dash-hero-stats { width: 100%; }
+            .dash-stat { flex: 1; }
+        }
+        @media (max-width: 860px) {
+            .header-contact { display: none; }
+            .footer .ci { grid-template-columns: 1fr 1fr; }
+        }
+        @media (max-width: 640px) {
+            .cards-grid { grid-template-columns: 1fr; }
+            .dash-title { font-size: 2rem; }
+            .topbar { display: none; }
+            .footer .ci { grid-template-columns: 1fr; }
+            .footer-bottom { flex-direction: column; gap: 10px; text-align: center; }
+            .nav-brand-mobile { display: block; }
+        }
+        /* HAMBURGER */
+.menu-toggle{
+    display:none;
+    background:none;
+    border:none;
+    color:white;
+    font-size:24px;
+    cursor:pointer;
+}
+
+/* MOBILE NAVBAR */
+@media(max-width:768px){
+
+    .navbar .ci{
+        flex-wrap:wrap;
+        padding:15px 20px;
+    }
+
+    .menu-toggle{
+        display:block;
+    }
+
+    .nav-brand-mobile{
+        display:block;
+    }
+
+    .nav-links{
+        width:100%;
+        flex-direction:column;
+        display:none;
+        margin-top:15px;
+        background:var(--charcoal);
+        border-top:1px solid rgba(255,255,255,0.1);
+    }
+
+    .nav-links.show{
+        display:flex;
+    }
+
+    .nav-links li{
+        width:100%;
+    }
+
+    .nav-links a{
+        padding:14px 20px;
+        border-bottom:1px solid rgba(255,255,255,0.08);
+    }
+
+    .nav-links a::after{
+        display:none;
+    }
+
+    .nav-cta{
+        width:100%;
+        display:none;
+        flex-direction:column;
+        margin-top:15px;
+    }
+
+    .nav-cta.show{
+        display:flex;
+    }
+
+    .btn-ghost,
+    .btn-cta{
+        width:100%;
+        text-align:center;
+    }
+}
+    </style>
+</head>
+<body>
+
+<!-- Topbar -->
+<div class="topbar">
+    <div class="ci">
+        <div class="topbar-links">
+            <a href="#">FAQs</a>
+            <a href="#">Help</a>
+            <a href="#">Support</a>
+        </div>
+        <div class="topbar-social">
+            <a href="#"><i class="fab fa-facebook-f"></i></a>
+            <a href="#"><i class="fab fa-twitter"></i></a>
+            <a href="#"><i class="fab fa-linkedin-in"></i></a>
+            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="#"><i class="fab fa-youtube"></i></a>
+        </div>
+    </div>
+</div>
+
+<!-- Header -->
+<div class="site-header">
+    <div class="ci">
+        <a href="{% url 'user_index' %}" class="brand"><span>Pet</span>Nest</a>
+        <div class="header-contact">
+            <div class="hc-item">
+                <span class="lbl">Opening Hours</span>
+                <span class="val">8:00 AM – 9:00 PM</span>
+            </div>
+            <div class="hc-item">
+                <span class="lbl">Email Us</span>
+                <span class="val">info@petnest.com</span>
+            </div>
+            <div class="hc-item">
+                <span class="lbl">Call Us</span>
+                <span class="val">+012 345 6789</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="ci">
+
+        <a href="{% url 'index' %}" class="nav-brand-mobile">
+            <span>Pet</span>Nest
+        </a>
+
+        <!-- HAMBURGER -->
+        <button class="menu-toggle" id="menuToggle">
+            <i class="fas fa-bars"></i>
+        </button>
+        <ul class="nav-links">
+            <li><a href="{% url 'user_index' %}" class="active">Home</a></li>
+            <li><a href="{% url 'user_about' %}">About</a></li>
+            <li><a href="{% url 'search_pets' %}">Browse Pets</a></li>
+            <li><a href="{% url 'adoption_history' %}">Adoption History</a></li>
+            <li><a href="{% url 'user_profile' %}">Profile</a></li>
+
+            <!-- Feedback dropdown -->
+            <li class="nav-dropdown">
+                <button class="nav-dropdown-btn">
+                    Feedback <i class="fas fa-chevron-down" style="font-size:10px;"></i>
+                </button>
+                <div class="nav-dropdown-menu">
+                    <a href="{% url 'add_feedback' %}"><i class="fas fa-plus" style="color:var(--amber);margin-right:8px;"></i>Add Feedback</a>
+                    <a href="{% url 'my_feedbacks' %}"><i class="fas fa-list" style="color:var(--amber);margin-right:8px;"></i>My Feedbacks</a>
+                </div>
+            </li>
+
+            <li><a href="{% url 'wishlist_view' %}">Wishlist</a></li>
+            <li><a href="{% url 'pet_my_wishlist' %}">Pet Wishlist</a></li>
+            <li><a href="{% url 'view_cart' %}">Cart</a></li>
+            <li><a href="{% url 'my_orders' %}">My Orders</a></li>
+
+            <!-- Notification bell -->
+            <li>
+                <a href="{% url 'notifications' %}" class="nav-bell">
+                    <i class="fas fa-bell"></i>
+                    {% if user_unread_count > 0 %}
+                    <span class="bell-badge">{{ user_unread_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+        </ul>
+
+        <div class="nav-logout">
+            <a href="{% url 'logout' %}" class="btn-logout">
+                <i class="fas fa-sign-out-alt"></i> Logout
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- Django Messages -->
+<!-- {% if messages %}
+<div class="msg-wrap">
+    {% for message in messages %}
+    <div class="msg-alert">
+        <span>{{ message }}</span>
+        <button class="msg-close" onclick="this.parentElement.remove()">&times;</button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %} -->
+
+{% block content %}
+
+<!-- ── DASHBOARD HERO ── -->
+<section class="dash-hero">
+    <div class="dash-hero-glow"></div>
+    <div class="ci">
+        <div class="dash-hero-text">
+            <p class="dash-greeting">🐾 User Dashboard</p>
+            <h1 class="dash-title">Welcome back,<br><span>Pet Lover!</span></h1>
+            <p class="dash-sub">Everything you need — adopt, shop, and manage<br>your pet journey all in one place.</p>
+        </div>
+        <div class="dash-hero-stats">
+            <div class="dash-stat">
+                <div class="num">🐶</div>
+                <div class="lbl">Browse Pets</div>
+            </div>
+            <div class="dash-stat">
+                <div class="num">🛍️</div>
+                <div class="lbl">Shop Products</div>
+            </div>
+            <div class="dash-stat">
+                <div class="num">📦</div>
+                <div class="lbl">Track Orders</div>
+            </div>
+            <div class="dash-stat">
+                <div class="num">🔔</div>
+                <div class="lbl">Notifications</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ── QUICK ACCESS BAR ── -->
+<div class="quick-bar">
+    <div class="ci">
+        <a href="{% url 'search_pets' %}" class="quick-link"><i class="fas fa-search"></i> Search Pets</a>
+        <a href="{% url 'user_product_list' %}" class="quick-link"><i class="fas fa-store"></i> Product Store</a>
+        <a href="{% url 'view_cart' %}" class="quick-link"><i class="fas fa-shopping-cart"></i> My Cart</a>
+        <a href="{% url 'my_orders' %}" class="quick-link"><i class="fas fa-box"></i> My Orders</a>
+        <a href="{% url 'wishlist_view' %}" class="quick-link"><i class="fas fa-heart"></i> Wishlist</a>
+        <a href="{% url 'notifications' %}" class="quick-link highlight"><i class="fas fa-bell"></i> Notifications
+            {% if user_unread_count > 0 %}<span style="background:var(--amber);color:white;border-radius:100px;padding:1px 7px;font-size:11px;font-weight:700;margin-left:4px;">{{ user_unread_count }}</span>{% endif %}
+        </a>
+    </div>
+</div>
+
+<!-- ── MAIN CARDS ── -->
+<section class="dashboard-section">
+    <div class="ci">
+        <p class="dash-section-label">Your Dashboard</p>
+        <h2 class="dash-section-title">What Would You Like to <span>Do Today?</span></h2>
+
+        <div class="cards-grid">
+
+            <!-- Search Pets -->
+            <div class="dash-card">
+                <div class="dash-card-body">
+                    <div class="dash-card-icon icon-amber">🐾</div>
+                    <h4>Search &amp; Filter Pets</h4>
+                    <p>Browse all available pets by type, age, and breed. Find your perfect companion waiting for a home.</p>
+                </div>
+                <div class="dash-card-footer">
+                    <a href="{% url 'search_pets' %}" class="btn-card">
+                        <i class="fas fa-search"></i> Search Pets
+                    </a>
+                </div>
+            </div>
+
+            <!-- My Adoption Requests -->
+            <div class="dash-card">
+                <div class="dash-card-body">
+                    <div class="dash-card-icon icon-sage">📋</div>
+                    <h4>My Adoption Requests</h4>
+                    <p>Track the real-time status of all pets you've requested to adopt — pending, approved, or rejected.</p>
+                </div>
+                <div class="dash-card-footer">
+                    <a href="{% url 'my_adoptions' %}" class="btn-card">
+                        <i class="fas fa-clipboard-list"></i> View Requests
+                    </a>
+                </div>
+            </div>
+
+            <!-- Adoption History -->
+            <div class="dash-card">
+                <div class="dash-card-body">
+                    <div class="dash-card-icon icon-blue">📅</div>
+                    <h4>Adoption History</h4>
+                    <p>View your full adoption history including approved and rejected requests with detailed timelines.</p>
+                </div>
+                <div class="dash-card-footer">
+                    <a href="{% url 'adoption_history' %}" class="btn-card">
+                        <i class="fas fa-history"></i> View History
+                    </a>
+                </div>
+            </div>
+
+            <!-- Browse Products -->
+            <div class="dash-card">
+                <div class="dash-card-body">
+                    <div class="dash-card-icon icon-rose">🛍️</div>
+                    <h4>Browse Products</h4>
+                    <p>Explore our curated range of pet food, accessories, toys, and health products at great prices.</p>
+                </div>
+                <div class="dash-card-footer">
+                    <a href="{% url 'user_product_list' %}" class="btn-card">
+                        <i class="fas fa-store"></i> Browse Products
+                    </a>
+                </div>
+            </div>
+
+            <!-- View Feedbacks -->
+            <div class="dash-card">
+                <div class="dash-card-body">
+                    <div class="dash-card-icon icon-purple">⭐</div>
+                    <h4>View All Feedbacks</h4>
+                    <p>Read community reviews and ratings from other pet owners and adopters across the platform.</p>
+                </div>
+                <div class="dash-card-footer">
+                    <a href="{% url 'public_feedbacks' %}" class="btn-card">
+                        <i class="fas fa-star"></i> View Feedbacks
+                    </a>
+                </div>
+            </div>
+
+            <!-- User Profile -->
+            <div class="dash-card">
+                <div class="dash-card-body">
+                    <div class="dash-card-icon icon-teal">👤</div>
+                    <h4>My Profile</h4>
+                    <p>View and update your personal details, profile photo, and account preferences anytime.</p>
+                </div>
+                <div class="dash-card-footer">
+                    <a href="{% url 'user_profile' %}" class="btn-card">
+                        <i class="fas fa-user"></i> View Profile
+                    </a>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+<!-- ── FOOTER ── -->
+<footer class="footer">
+    <div class="ci">
+        <div class="f-brand">
+            <div class="f-logo"><span>Pet</span>Nest</div>
+            <p>Your trusted platform for pet adoption and premium pet products. Every pet deserves a loving home.</p>
+            <div class="f-social">
+                <a href="#"><i class="fab fa-facebook-f"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+                <a href="#"><i class="fab fa-linkedin-in"></i></a>
+                <a href="#"><i class="fab fa-youtube"></i></a>
+            </div>
+        </div>
+        <div class="f-col">
+            <h5>Get In Touch</h5>
+            <div class="f-contact-item"><i class="fas fa-map-marker-alt"></i><span>123 Street, New York, USA</span></div>
+            <div class="f-contact-item"><i class="fas fa-phone-alt"></i><span>+012 345 67890</span></div>
+            <div class="f-contact-item"><i class="fas fa-envelope"></i><span>info@petnest.com</span></div>
+            <div class="f-contact-item"><i class="fas fa-clock"></i><span>8:00 AM – 9:00 PM Daily</span></div>
+        </div>
+        <div class="f-col">
+            <h5>Quick Links</h5>
+            <ul class="f-links">
+                <li><a href="{% url 'user_index' %}"><i class="fas fa-angle-right"></i>Home</a></li>
+                <li><a href="{% url 'user_about' %}"><i class="fas fa-angle-right"></i>About Us</a></li>
+                <li><a href="{% url 'search_pets' %}"><i class="fas fa-angle-right"></i>Browse Pets</a></li>
+                <li><a href="{% url 'user_product_list' %}"><i class="fas fa-angle-right"></i>Product Store</a></li>
+                <li><a href="{% url 'user_profile' %}"><i class="fas fa-angle-right"></i>My Profile</a></li>
+            </ul>
+        </div>
+        <div class="f-col">
+            <h5>Newsletter</h5>
+            <p style="font-size:14px;margin-bottom:14px;">Get adoption updates and exclusive product offers.</p>
+            <div class="f-nl">
+                <input type="text" placeholder="Your Name" />
+                <input type="email" placeholder="Your Email" />
+                <button type="button">Subscribe Now</button>
+            </div>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        <p>&copy; 2026 <a href="#">PetNest</a>. All Rights Reserved.</p>
+        <ul class="fb-links">
+            <li><a href="#">Privacy Policy</a></li>
+            <li><a href="#">Terms</a></li>
+            <li><a href="#">FAQs</a></li>
+            <li><a href="#">Help</a></li>
+        </ul>
+    </div>
+</footer>
+
+<a href="#" class="btt" id="btt"><i class="fas fa-chevron-up"></i></a>
+
+<script>
+    /* Back to top */
+    window.addEventListener('scroll', () => {
+        document.getElementById('btt').classList.toggle('show', window.scrollY > 300);
+    });
+    document.getElementById('btt').addEventListener('click', e => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    /* Card fade-in on scroll */
+    const obs = new IntersectionObserver(entries => {
+        entries.forEach(e => {
+            if (e.isIntersecting) {
+                e.target.style.opacity = '1';
+                e.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.dash-card').forEach((el, i) => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(24px)';
+        el.style.transition = `opacity 0.5s ease ${i * 0.08}s, transform 0.5s ease ${i * 0.08}s`;
+        obs.observe(el);
+    });
+
+    /* MOBILE MENU */
+
+const menuToggle = document.getElementById("menuToggle");
+
+const navLinks = document.querySelector(".nav-links");
+
+const navCta = document.querySelector(".nav-cta");
+
+menuToggle.addEventListener("click", function(){
+
+    navLinks.classList.toggle("show");
+
+    navCta.classList.toggle("show");
+
+    // ICON CHANGE
+    if(menuToggle.innerHTML.includes("bars")){
+        menuToggle.innerHTML = '<i class="fas fa-times"></i>';
+    }else{
+        menuToggle.innerHTML = '<i class="fas fa-bars"></i>';
+    }
+
+});
+</script>
+</body>
+</html>

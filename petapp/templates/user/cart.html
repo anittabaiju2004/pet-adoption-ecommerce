@@ -1,0 +1,164 @@
+{% extends 'user/user_index.html' %}
+{% load static %}
+
+{% block content %}
+<div class="ci">
+    <div style="padding: 40px 0;">
+        <p class="dash-section-label">Your Cart</p>
+        <h2 class="dash-section-title">Shopping <span>Cart</span></h2>
+
+        {% if messages %}
+            {% for message in messages %}
+            <div class="msg-alert" style="margin-bottom: 20px;">
+                <span>{{ message }}</span>
+                <button class="msg-close" onclick="this.parentElement.remove()">&times;</button>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if cart_items %}
+        <div style="overflow-x: auto;">
+            <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 18px; overflow: hidden; box-shadow: var(--shadow);">
+                <thead style="background: var(--cream); border-bottom: 1px solid var(--border);">
+                    <tr style="text-align: left;">
+                        <th style="padding: 18px 20px; font-weight: 600; color: var(--charcoal);">Product</th>
+                        <th style="padding: 18px 20px; font-weight: 600; color: var(--charcoal);">Price</th>
+                        <th style="padding: 18px 20px; font-weight: 600; color: var(--charcoal);">Quantity</th>
+                        <th style="padding: 18px 20px; font-weight: 600; color: var(--charcoal);">Subtotal</th>
+                        <th style="padding: 18px 20px; font-weight: 600; color: var(--charcoal);">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in cart_items %}
+                    <tr style="border-bottom: 1px solid var(--border);">
+                        <td style="padding: 20px;">
+                            <div style="display: flex; align-items: center; gap: 15px;">
+                                {% with item.product.images.first as img %}
+                                    {% if img %}
+                                        <img src="{{ img.image.url }}" alt="{{ item.product.name }}"
+                                             style="width: 70px; height: 70px; object-fit: cover; border-radius: 12px;">
+                                    {% else %}
+                                        <div style="width: 70px; height: 70px; background: var(--cream); border-radius: 12px;
+                                                    display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-image" style="color: var(--muted); font-size: 24px;"></i>
+                                        </div>
+                                    {% endif %}
+                                {% endwith %}
+                                <div>
+                                    <strong style="color: var(--charcoal); font-size: 16px;">{{ item.product.name }}</strong><br>
+                                    <small style="color: var(--muted); font-size: 13px;">{{ item.product.category.name }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="padding: 20px; color: var(--brown); font-weight: 500;">₹{{ item.product.price }}</td>
+                        <td style="padding: 20px;">
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <form method="POST" action="{% url 'update_cart' item.id %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="decrease">
+                                    <button type="submit" style="width: 32px; height: 32px; border: 1px solid var(--border); 
+                                        background: white; border-radius: 8px; cursor: pointer; color: var(--charcoal);
+                                        transition: all 0.2s;">
+                                        −
+                                    </button>
+                                </form>
+                                <span style="min-width: 40px; text-align: center; font-weight: 600;">{{ item.quantity }}</span>
+                                <form method="POST" action="{% url 'update_cart' item.id %}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="increase">
+                                    <button type="submit" style="width: 32px; height: 32px; border: 1px solid var(--border); 
+                                        background: white; border-radius: 8px; cursor: pointer; color: var(--charcoal);
+                                        transition: all 0.2s;">
+                                        +
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                        <td style="padding: 20px; font-weight: 600; color: var(--amber);">₹{{ item.subtotal }}</td>
+                        <td style="padding: 20px;">
+                            <a href="{% url 'remove_from_cart' item.id %}"
+                               style="color: #e05555; text-decoration: none; font-size: 18px;"
+                               onclick="return confirm('Remove this item from cart?')">
+                                <i class="fas fa-trash"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot style="background: var(--cream); border-top: 2px solid var(--border);">
+                    <tr>
+                        <td colspan="3" style="padding: 20px; text-align: right; font-weight: 600; font-size: 18px;">Grand Total:</td>
+                        <td style="padding: 20px; font-weight: 700; font-size: 20px; color: var(--amber);">₹{{ grand_total }}</td>
+                        <td style="padding: 20px;"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div style="display: flex; justify-content: space-between; margin-top: 30px; gap: 20px;">
+            <a href="{% url 'user_product_list' %}" 
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; 
+                      background: white; border: 1px solid var(--border); border-radius: 10px;
+                      color: var(--charcoal); text-decoration: none; font-weight: 500;
+                      transition: all 0.2s;">
+                <i class="fas fa-arrow-left"></i> Continue Shopping
+            </a>
+            <a href="{% url 'checkout' %}" 
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px;
+                      background: var(--amber); color: white; text-decoration: none; border-radius: 10px;
+                      font-weight: 600; transition: all 0.2s; box-shadow: 0 4px 12px rgba(232,149,74,0.3);">
+                Proceed to Checkout <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        {% else %}
+        <div style="text-align: center; padding: 80px 20px; background: white; border-radius: 24px; border: 1px solid var(--border);">
+            <i class="fas fa-shopping-cart" style="font-size: 64px; color: var(--muted); margin-bottom: 20px;"></i>
+            <h3 style="color: var(--charcoal); margin-bottom: 12px;">Your cart is empty</h3>
+            <p style="color: var(--muted); margin-bottom: 24px;">Looks like you haven't added any items yet.</p>
+            <a href="{% url 'user_product_list' %}" 
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px;
+                      background: var(--amber); color: white; text-decoration: none; border-radius: 10px;
+                      font-weight: 600;">
+                Browse Products <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    /* Additional hover effects for buttons */
+    button:hover, 
+    .btn-outline-secondary:hover,
+    a[style*="background: white"]:hover {
+        background: var(--cream) !important;
+        transform: translateY(-2px);
+    }
+    
+    a[style*="background: var(--amber)"]:hover {
+        background: var(--amber-dark) !important;
+        transform: translateY(-2px);
+    }
+    
+    .msg-alert {
+        background: #fff8ec;
+        border: 1px solid #f5c478;
+        border-radius: 8px;
+        padding: 12px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        color: var(--brown);
+    }
+    
+    .msg-close {
+        background: none;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+        color: var(--muted);
+    }
+</style>
+{% endblock %}

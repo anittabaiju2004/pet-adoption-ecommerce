@@ -1,0 +1,652 @@
+{% extends 'index.html' %}
+{% block content %}
+
+<style>
+    .register-page {
+        min-height: 92vh;
+        background: linear-gradient(135deg, #fdf0e0 0%, #fce8d2 50%, #f9dfc6 100%);
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        padding: 70px 0;
+    }
+
+    .register-page::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image: radial-gradient(circle, rgba(107, 79, 58, 0.06) 1px, transparent 1px);
+        background-size: 30px 30px;
+        pointer-events: none;
+    }
+
+    .reg-glow-left {
+        position: absolute;
+        top: -80px;
+        left: -80px;
+        width: 480px;
+        height: 480px;
+        background: radial-gradient(circle, rgba(122, 158, 126, 0.12) 0%, transparent 68%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .reg-glow-right {
+        position: absolute;
+        bottom: -100px;
+        right: -100px;
+        width: 520px;
+        height: 520px;
+        background: radial-gradient(circle, rgba(232, 149, 74, 0.13) 0%, transparent 68%);
+        border-radius: 50%;
+        pointer-events: none;
+    }
+
+    .register-wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 0 28px;
+        display: grid;
+        grid-template-columns: 1fr 1.15fr;
+        gap: 60px;
+        align-items: start;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* ── LEFT PANEL ── */
+    /* .reg-left {} */
+    .reg-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: white;
+        border: 1px solid var(--border);
+        color: var(--brown);
+        font-size: 13.5px;
+        font-weight: 600;
+        padding: 7px 16px;
+        border-radius: 100px;
+        margin-bottom: 28px;
+        box-shadow: var(--shadow);
+    }
+
+    .reg-left h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 3.2rem;
+        font-weight: 700;
+        color: var(--charcoal);
+        line-height: 1.15;
+        margin-bottom: 18px;
+    }
+
+    .reg-left h1 span {
+        color: var(--amber);
+    }
+
+    .reg-left p {
+        font-size: 16.5px;
+        color: var(--muted);
+        line-height: 1.75;
+        margin-bottom: 36px;
+        max-width: 400px;
+    }
+
+    .reg-perks {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        margin-bottom: 36px;
+    }
+
+    .reg-perks li {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--charcoal);
+    }
+
+    .perk-dot {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: white;
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 17px;
+        flex-shrink: 0;
+        box-shadow: var(--shadow);
+    }
+
+    /* Steps strip */
+    .reg-steps {
+        background: white;
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 20px 22px;
+        box-shadow: var(--shadow);
+    }
+
+    .reg-steps p {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1.5px;
+        color: var(--muted);
+        font-weight: 600;
+        margin-bottom: 14px;
+    }
+
+    .steps-row {
+        display: flex;
+        gap: 0;
+    }
+
+    .step-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex: 1;
+    }
+
+    .step-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: var(--amber);
+        color: white;
+        font-size: 13px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .step-text {
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--charcoal);
+    }
+
+    .step-arrow {
+        color: var(--muted);
+        font-size: 12px;
+        margin: 0 4px;
+    }
+
+    /* ── RIGHT: CARD ── */
+    .reg-card {
+        background: white;
+        border-radius: 24px;
+        padding: 44px 42px;
+        box-shadow: 0 20px 60px rgba(61, 53, 48, 0.12);
+        border: 1px solid var(--border);
+    }
+
+    .reg-card-header {
+        margin-bottom: 30px;
+    }
+
+    .reg-card-header h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.85rem;
+        font-weight: 700;
+        color: var(--charcoal);
+        margin-bottom: 5px;
+    }
+
+    .reg-card-header p {
+        font-size: 15px;
+        color: var(--muted);
+    }
+
+    /* Two-column row */
+    .fields-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    /* Field */
+    .field-group {
+        margin-bottom: 18px;
+    }
+
+    .field-group label {
+        display: block;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: var(--charcoal);
+        margin-bottom: 7px;
+        letter-spacing: 0.2px;
+    }
+
+    .field-wrap {
+        position: relative;
+    }
+
+    .field-wrap .fi {
+        position: absolute;
+        left: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--muted);
+        font-size: 15px;
+        pointer-events: none;
+    }
+
+    /* For textarea the icon sits at top */
+    .field-wrap .fi.top {
+        top: 16px;
+        transform: none;
+    }
+
+    .field-wrap input,
+    .field-wrap textarea {
+        width: 100%;
+        padding: 12px 42px 12px 42px;
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 15px;
+        color: var(--charcoal);
+        background: var(--warm-white);
+        outline: none;
+        transition: border-color .2s, box-shadow .2s;
+        resize: none;
+    }
+
+    .field-wrap textarea {
+        padding-top: 13px;
+        padding-bottom: 13px;
+        min-height: 90px;
+    }
+
+    .field-wrap input:focus,
+    .field-wrap textarea:focus {
+        border-color: var(--amber);
+        box-shadow: 0 0 0 3px rgba(232, 149, 74, 0.14);
+        background: white;
+    }
+
+    .field-wrap input::placeholder,
+    .field-wrap textarea::placeholder {
+        color: #b8a898;
+    }
+
+    .toggle-pw {
+        position: absolute;
+        right: 13px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        color: var(--muted);
+        font-size: 16px;
+        transition: color .2s;
+        padding: 0;
+        line-height: 1;
+    }
+
+    .toggle-pw:hover {
+        color: var(--amber);
+    }
+
+    /* Strength bar */
+    .pw-strength {
+        margin-top: 8px;
+        display: flex;
+        gap: 5px;
+        align-items: center;
+    }
+
+    .pw-bar {
+        flex: 1;
+        height: 4px;
+        background: var(--border);
+        border-radius: 4px;
+        transition: background .3s;
+    }
+
+    .pw-bar.weak {
+        background: #e07070;
+    }
+
+    .pw-bar.medium {
+        background: var(--amber-light);
+    }
+
+    .pw-bar.strong {
+        background: var(--sage);
+    }
+
+    .pw-label {
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+        min-width: 50px;
+    }
+
+    /* Submit */
+    .btn-register {
+        width: 100%;
+        background: var(--amber);
+        color: white;
+        border: none;
+        padding: 15px;
+        border-radius: 10px;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        margin-top: 6px;
+        transition: all .25s;
+        box-shadow: 0 4px 18px rgba(232, 149, 74, 0.38);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+    }
+
+    .btn-register:hover {
+        background: var(--amber-dark);
+        transform: translateY(-2px);
+        box-shadow: 0 8px 26px rgba(232, 149, 74, 0.44);
+    }
+
+    .divider {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin: 22px 0;
+        color: var(--muted);
+        font-size: 13px;
+    }
+
+    .divider::before,
+    .divider::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+    }
+
+    .login-row {
+        text-align: center;
+        font-size: 15px;
+        color: var(--muted);
+    }
+
+    .login-row a {
+        color: var(--amber);
+        font-weight: 600;
+        text-decoration: none;
+        transition: color .2s;
+    }
+
+    .login-row a:hover {
+        color: var(--amber-dark);
+        text-decoration: underline;
+    }
+
+    .trust-row {
+        display: flex;
+        justify-content: center;
+        gap: 22px;
+        margin-top: 24px;
+        padding-top: 22px;
+        border-top: 1px solid var(--border);
+    }
+
+    .trust-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        color: var(--muted);
+        font-weight: 500;
+    }
+
+    .trust-item i {
+        color: var(--sage);
+        font-size: 13px;
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+        .register-wrap {
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+
+        .reg-left {
+            text-align: center;
+        }
+
+        .reg-left p {
+            max-width: 100%;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .reg-perks {
+            align-items: center;
+        }
+
+        .reg-steps {
+            display: none;
+        }
+
+        .reg-card {
+            padding: 36px 28px;
+        }
+    }
+
+    @media (max-width: 520px) {
+        .fields-row {
+            grid-template-columns: 1fr;
+        }
+
+        .reg-left h1 {
+            font-size: 2.3rem;
+        }
+
+        .reg-card {
+            padding: 28px 18px;
+            border-radius: 18px;
+        }
+
+        .trust-row {
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+    }
+</style>
+
+<section class="register-page">
+    <div class="reg-glow-left"></div>
+    <div class="reg-glow-right"></div>
+
+    <div class="register-wrap">
+
+        <!-- LEFT -->
+        <div class="reg-left">
+            <div class="reg-eyebrow">🐾 Join PetNest</div>
+            <h1>Create Your<br><span>Free Account</span></h1>
+            <p>Become part of a community that connects pets with loving families and provides everything they need.</p>
+
+            <ul class="reg-perks">
+                <li><span class="perk-dot">🐶</span> Browse &amp; adopt pets near you</li>
+                <li><span class="perk-dot">🛍️</span> Shop premium pet products</li>
+                <li><span class="perk-dot">📦</span> Track orders &amp; adoption requests</li>
+                <li><span class="perk-dot">🔔</span> Get real-time notifications</li>
+                <li><span class="perk-dot">❤️</span> Save pets to your wishlist</li>
+            </ul>
+
+            <div class="reg-steps">
+                <p>How it works</p>
+                <div class="steps-row">
+                    <div class="step-item">
+                        <div class="step-num">1</div>
+                        <span class="step-text">Register</span>
+                    </div>
+                    <span class="step-arrow">›</span>
+                    <div class="step-item">
+                        <div class="step-num">2</div>
+                        <span class="step-text">Browse</span>
+                    </div>
+                    <span class="step-arrow">›</span>
+                    <div class="step-item">
+                        <div class="step-num">3</div>
+                        <span class="step-text">Adopt &amp; Shop</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT: FORM -->
+        <div class="reg-card">
+            <div class="reg-card-header">
+                <h2>Let's get started ✨</h2>
+                <p>Fill in your details to create a free account</p>
+            </div>
+
+            <form method="post" novalidate>
+                {% csrf_token %}
+
+                <!-- Name + Email -->
+                <div class="fields-row">
+                    <div class="field-group">
+                        <label for="nameInput">Full Name</label>
+                        <div class="field-wrap">
+                            <i class="fas fa-user fi"></i>
+                            <input type="text" name="name" required minlength="3">
+                        </div>
+                    </div>
+                    <div class="field-group">
+                        <label for="emailInput">Email Address</label>
+                        <div class="field-wrap">
+                            <i class="fas fa-envelope fi"></i>
+                            <input type="email" name="email" required>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phone -->
+                <div class="field-group">
+                    <label for="phoneInput">Phone Number</label>
+                    <div class="field-wrap">
+                        <i class="fas fa-phone fi"></i>
+                        <input type="tel" name="phone" required pattern="[6-9][0-9]{9}">
+                    </div>
+                </div>
+
+                <!-- Password -->
+                <div class="field-group">
+    <label for="passwordInput">Password</label>
+    <div class="field-wrap">
+        <i class="fas fa-lock fi"></i>
+
+        <input type="password" id="passwordInput" name="password"
+            pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{8,}"
+            title="Must contain uppercase, number, special character, min 8 chars"
+            placeholder="Enter your password" required>
+
+        <!-- 👁 Toggle Button -->
+        <button type="button" class="toggle-pw" id="togglePassword">
+            <i class="fas fa-eye" id="eyeIcon"></i>
+        </button>
+    </div>
+
+    <!-- Password Strength -->
+    <div class="pw-strength" id="pwStrength" style="display:none;">
+        <div class="pw-bar" id="bar1"></div>
+        <div class="pw-bar" id="bar2"></div>
+        <div class="pw-bar" id="bar3"></div>
+        <span class="pw-label" id="pwLabel">Weak</span>
+    </div>
+</div>
+
+                <!-- Address -->
+                <div class="field-group">
+                    <label for="addressInput">Address</label>
+                    <div class="field-wrap">
+                        <i class="fas fa-map-marker-alt fi top"></i>
+                        <textarea name="address" minlength="10" required></textarea>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-register">
+                    <i class="fas fa-user-plus"></i> Create Account
+                </button>
+            </form>
+
+            <div class="divider">or</div>
+
+            <div class="login-row">
+                Already have an account?
+                <a href="{% url 'login' %}">Sign in →</a>
+            </div>
+
+            <div class="trust-row">
+                <div class="trust-item"><i class="fas fa-shield-alt"></i> Secure</div>
+                <div class="trust-item"><i class="fas fa-lock"></i> Encrypted</div>
+                <div class="trust-item"><i class="fas fa-check-circle"></i> Free Forever</div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<script>
+    /* Password toggle */
+    document.getElementById("togglePassword").addEventListener("click", function () {
+        const input = document.getElementById("passwordInput");
+        const icon = document.getElementById("eyeIcon");
+        const isPassword = input.type === "password";
+        input.type = isPassword ? "text" : "password";
+        icon.classList.toggle("fa-eye", !isPassword);
+        icon.classList.toggle("fa-eye-slash", isPassword);
+    });
+
+    /* Password strength */
+    document.getElementById("passwordInput").addEventListener("input", function () {
+        const val = this.value;
+        const strengthWrap = document.getElementById("pwStrength");
+        const bar1 = document.getElementById("bar1");
+        const bar2 = document.getElementById("bar2");
+        const bar3 = document.getElementById("bar3");
+        const label = document.getElementById("pwLabel");
+
+        if (!val) { strengthWrap.style.display = "none"; return; }
+        strengthWrap.style.display = "flex";
+
+        let score = 0;
+        if (val.length >= 8) score++;
+        if (/[A-Z]/.test(val) && /[0-9]/.test(val)) score++;
+        if (/[^A-Za-z0-9]/.test(val)) score++;
+
+        [bar1, bar2, bar3].forEach(b => b.className = "pw-bar");
+
+        if (score === 1) {
+            bar1.classList.add("weak");
+            label.textContent = "Weak"; label.style.color = "#e07070";
+        } else if (score === 2) {
+            bar1.classList.add("medium"); bar2.classList.add("medium");
+            label.textContent = "Medium"; label.style.color = "var(--amber)";
+        } else if (score === 3) {
+            bar1.classList.add("strong"); bar2.classList.add("strong"); bar3.classList.add("strong");
+            label.textContent = "Strong"; label.style.color = "var(--sage)";
+        }
+    });
+</script>
+
+{% endblock %}

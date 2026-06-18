@@ -1,0 +1,644 @@
+{% extends 'user/user_index.html' %}
+{% load static %}
+
+{% block content %}
+
+<style>
+    .buy-hero {
+        background: linear-gradient(135deg, #fdf0e0 0%, #fce8d2 50%, #f9dfc6 100%);
+        padding: 36px 0 28px; position: relative; overflow: hidden;
+        border-bottom: 1px solid var(--border);
+    }
+    .buy-hero::before {
+        content: ''; position: absolute; inset: 0;
+        background-image: radial-gradient(circle, rgba(107,79,58,0.05) 1px, transparent 1px);
+        background-size: 28px 28px; pointer-events: none;
+    }
+    .buy-glow {
+        position: absolute; top: -60px; right: -60px; width: 380px; height: 380px;
+        background: radial-gradient(circle, rgba(232,149,74,0.12) 0%, transparent 68%);
+        border-radius: 50%; pointer-events: none;
+    }
+    .buy-hero .ci { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+    .breadcrumb-nav { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    .breadcrumb-nav a { color: var(--amber); text-decoration: none; font-weight: 500; transition: color .2s; }
+    .breadcrumb-nav a:hover { color: var(--amber-dark); }
+    .breadcrumb-nav span { color: var(--muted); }
+    .breadcrumb-nav .current { color: var(--charcoal); font-weight: 600; }
+    .buy-hero h1 { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--charcoal); }
+    .buy-hero h1 span { color: var(--amber); }
+    .buy-section { padding: 56px 0 80px; background: var(--warm-white); }
+    .buy-grid { display: grid; grid-template-columns: 1fr 380px; gap: 32px; align-items: start; }
+    .msg-alert { background: #fff8ec; border: 1px solid #f5c478; border-radius: 10px; padding: 13px 18px; margin-bottom: 20px; display: flex; justify-content: space-between; align-items: center; font-size: 14.5px; color: var(--brown); }
+    .msg-close { background: none; border: none; font-size: 20px; cursor: pointer; color: var(--muted); }
+    .buy-card { background: white; border-radius: 18px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 24px; box-shadow: var(--shadow); }
+    .buy-card-header { background: var(--charcoal); padding: 16px 26px; display: flex; align-items: center; gap: 10px; }
+    .buy-card-header .step-badge { width: 26px; height: 26px; border-radius: 50%; background: var(--amber); color: white; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .buy-card-header h5 { color: white; font-size: 15px; font-weight: 600; margin: 0; }
+    .buy-card-body { padding: 28px 26px; }
+    .product-row { display: grid; grid-template-columns: 200px 1fr; gap: 24px; align-items: start; }
+    .product-img-wrap { border-radius: 14px; overflow: hidden; height: 200px; border: 1px solid var(--border); }
+    .product-img-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .product-img-placeholder { width: 100%; height: 100%; background: linear-gradient(135deg,#fde8c8,#e8a870); display: flex; align-items: center; justify-content: center; font-size: 48px; }
+    .product-category { font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--amber); font-weight: 600; margin-bottom: 6px; }
+    .product-title { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: var(--charcoal); margin-bottom: 8px; }
+    .product-desc { font-size: 14.5px; color: var(--muted); line-height: 1.65; margin-bottom: 18px; }
+    .product-price-tag { display: inline-flex; align-items: baseline; gap: 6px; font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: var(--charcoal); margin-bottom: 18px; }
+    .product-price-tag .sym { font-size: 1.1rem; color: var(--amber); }
+    .qty-wrap { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .qty-label { font-size: 13.5px; font-weight: 600; color: var(--charcoal); }
+    .qty-stepper { display: flex; align-items: center; border: 1.5px solid var(--border); border-radius: 10px; overflow: hidden; }
+    .qty-btn { width: 40px; height: 42px; background: var(--cream); border: none; cursor: pointer; font-size: 16px; color: var(--charcoal); transition: background .2s; display: flex; align-items: center; justify-content: center; }
+    .qty-btn:hover { background: var(--amber); color: white; }
+    .qty-input { width: 56px; height: 42px; border: none; border-left: 1.5px solid var(--border); border-right: 1.5px solid var(--border); text-align: center; font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 700; color: var(--charcoal); background: white; outline: none; }
+    .qty-stock { font-size: 13px; color: var(--muted); }
+    .qty-stock span { color: var(--sage); font-weight: 600; }
+    .fields-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field-group { margin-bottom: 18px; }
+    .field-group label { display: block; font-size: 13.5px; font-weight: 600; color: var(--charcoal); margin-bottom: 7px; }
+    .field-group label .req { color: var(--amber); margin-left: 2px; }
+    .field-wrap { position: relative; }
+    .field-wrap .fi { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; pointer-events: none; }
+    .field-wrap input, .field-wrap textarea, .field-wrap select {
+        width: 100%; padding: 12px 14px 12px 40px;
+        border: 1.5px solid var(--border); border-radius: 9px;
+        font-family: 'DM Sans', sans-serif; font-size: 14.5px;
+        color: var(--charcoal); background: var(--warm-white);
+        outline: none; transition: border-color .2s, box-shadow .2s;
+    }
+    .field-wrap textarea { resize: none; min-height: 80px; padding-top: 13px; }
+    .field-wrap input:focus, .field-wrap textarea:focus, .field-wrap select:focus {
+        border-color: var(--amber); box-shadow: 0 0 0 3px rgba(232,149,74,0.12); background: white;
+    }
+    .payment-options { display: flex; flex-direction: column; gap: 12px; margin-bottom: 24px; }
+    .payment-option { display: flex; align-items: center; gap: 14px; border: 1.5px solid var(--border); border-radius: 12px; padding: 16px 18px; cursor: pointer; transition: border-color .2s, background .2s; }
+    .payment-option:hover { border-color: var(--amber); background: #fef9f3; }
+    .payment-option.selected { border-color: var(--amber); background: #fef9f3; }
+    .payment-option input[type="radio"] { accent-color: var(--amber); width: 18px; height: 18px; flex-shrink: 0; }
+    .payment-icon { width: 42px; height: 42px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+    .pi-card { background: #eef3fb; border: 1px solid rgba(100,140,200,0.2); }
+    .pi-upi { background: #eef6ef; border: 1px solid rgba(122,158,126,0.2); }
+    .pi-cash { background: #fef3e8; border: 1px solid rgba(232,149,74,0.2); }
+    .payment-label { font-size: 15px; font-weight: 600; color: var(--charcoal); }
+    .payment-sub { font-size: 13px; color: var(--muted); margin-top: 1px; }
+    .payment-subform { display: none; margin-top: 18px; padding: 20px 22px; background: var(--cream); border-radius: 12px; border: 1px solid var(--border); }
+    .payment-subform.visible { display: block; }
+    .order-summary { background: white; border-radius: 18px; border: 1px solid var(--border); overflow: hidden; position: sticky; top: 90px; box-shadow: var(--shadow-lg); }
+    .os-header { background: var(--charcoal); padding: 18px 24px; }
+    .os-header h5 { color: white; font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 600; margin: 0; }
+    .os-body { padding: 24px; }
+    .os-product { display: flex; gap: 14px; margin-bottom: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--border); }
+    .os-product-img { width: 58px; height: 58px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); flex-shrink: 0; }
+    .os-product-img img { width: 100%; height: 100%; object-fit: cover; }
+    .os-product-name { font-weight: 600; font-size: 14.5px; color: var(--charcoal); margin-bottom: 3px; }
+    .os-product-qty { font-size: 13px; color: var(--muted); }
+    .os-line { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 14.5px; color: var(--charcoal); }
+    .os-divider { height: 1px; background: var(--border); margin: 16px 0; }
+    .os-total { display: flex; justify-content: space-between; align-items: center; }
+    .os-total .lbl { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--charcoal); }
+    .os-total .val { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--amber); }
+    .shipping-nudge { margin-top: 16px; padding: 12px 14px; border-radius: 10px; background: #eef6ef; border: 1px solid var(--sage-light); font-size: 13px; color: var(--charcoal); display: flex; align-items: center; gap: 8px; }
+    .btn-place-order { width: 100%; background: var(--amber); color: white; border: none; padding: 16px; border-radius: 10px; font-family: 'DM Sans', sans-serif; font-size: 16px; font-weight: 700; cursor: pointer; transition: all .25s; margin-top: 20px; box-shadow: 0 4px 18px rgba(232,149,74,0.38); display: flex; align-items: center; justify-content: center; gap: 9px; }
+    .btn-place-order:hover { background: var(--amber-dark); transform: translateY(-2px); box-shadow: 0 8px 26px rgba(232,149,74,0.44); }
+    .ci { max-width: 1300px; margin: 0 auto; padding: 0 28px; }
+    @media (max-width: 1024px) { .buy-grid { grid-template-columns: 1fr 340px; } }
+    @media (max-width: 860px) { .buy-grid { grid-template-columns: 1fr; } .order-summary { position: static; } .product-row { grid-template-columns: 150px 1fr; } }
+    @media (max-width: 580px) { .product-row { grid-template-columns: 1fr; } .fields-grid-2 { grid-template-columns: 1fr; } .buy-hero h1 { font-size: 1.6rem; } }
+</style>
+
+<div class="buy-hero">
+    <div class="buy-glow"></div>
+    <div class="ci">
+        <nav class="breadcrumb-nav">
+            <a href="{% url 'user_index' %}">Home</a>
+            <span>/</span>
+            <a href="{% url 'user_product_list' %}">Products</a>
+            <span>/</span>
+            <span class="current">Buy Now</span>
+        </nav>
+        <h1>Place Your <span>Order</span></h1>
+    </div>
+</div>
+
+<section class="buy-section">
+    <div class="ci">
+        {% if messages %}
+            {% for message in messages %}
+            <div class="msg-alert">
+                <span>{{ message }}</span>
+                <button class="msg-close" onclick="this.parentElement.remove()">&times;</button>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="buy-grid">
+            <div>
+                <!-- Product Details -->
+                <div class="buy-card">
+                    <div class="buy-card-header">
+                        <div class="step-badge">1</div>
+                        <h5>Product Details</h5>
+                    </div>
+                    <div class="buy-card-body">
+                        <div class="product-row">
+                            <div class="product-img-wrap">
+                                {% if product.images.first %}
+                                    <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}">
+                                {% else %}
+                                    <div class="product-img-placeholder">🐾</div>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <p class="product-category">{{ product.category.name }}</p>
+                                <h2 class="product-title">{{ product.name }}</h2>
+                                <p class="product-desc">{{ product.description|truncatechars:150 }}</p>
+                                <div class="product-price-tag">
+                                    <span class="sym">₹</span>{{ product.price }}
+                                    <span class="per">/ item</span>
+                                </div>
+                                <form method="POST" action="{% url 'buy_now' product.id %}" id="quantityForm">
+                                    {% csrf_token %}
+                                    <div class="qty-wrap">
+                                        <span class="qty-label">Quantity:</span>
+                                        <div class="qty-stepper">
+                                            <button type="button" class="qty-btn" onclick="updateQuantity(-1)">
+                                                <i class="fas fa-minus"></i>
+                                            </button>
+                                            <input type="number" name="quantity" id="quantity"
+                                                   class="qty-input" value="{{ quantity }}"
+                                                   min="1" max="{{ product.quantity }}"
+                                                   onchange="this.form.submit()">
+                                            <button type="button" class="qty-btn" onclick="updateQuantity(1)">
+                                                <i class="fas fa-plus"></i>
+                                            </button>
+                                        </div>
+                                        <span class="qty-stock">Available: <span>{{ product.quantity }}</span></span>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST" id="checkoutForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="quantity" value="{{ quantity }}">
+
+                    <!-- Delivery Details -->
+                    <div class="buy-card">
+                        <div class="buy-card-header">
+                            <div class="step-badge">2</div>
+                            <h5>Delivery Details</h5>
+                        </div>
+                        <div class="buy-card-body">
+                            <div class="fields-grid-2">
+                                <div class="field-group">
+                                    <label>Full Name <span class="req">*</span></label>
+                                    <div class="field-wrap">
+                                        <i class="fas fa-user fi"></i>
+                                        <input type="text" name="full_name" id="full_name"
+                                               value="{{ user.name }}" placeholder="Full name" required>
+                                    </div>
+                                </div>
+                                <div class="field-group">
+                                    <label>Email <span class="req">*</span></label>
+                                    <div class="field-wrap">
+                                        <i class="fas fa-envelope fi"></i>
+                                        <input type="email" name="email" id="email"
+                                               value="{{ user.email }}" placeholder="Email address" required>
+                                    </div>
+                                </div>
+                                <div class="field-group">
+                                    <label>Phone <span class="req">*</span></label>
+                                    <div class="field-wrap">
+                                        <i class="fas fa-phone fi"></i>
+                                        <input type="tel" name="phone" id="phone"
+                                               value="{{ user.phone }}" placeholder="+91 98765 43210" required>
+                                    </div>
+                                </div>
+                                <div class="field-group">
+                                    <label>Pincode <span class="req">*</span></label>
+                                    <div class="field-wrap">
+                                        <i class="fas fa-map-pin fi"></i>
+                                        <input type="text" name="pincode" id="pincode" placeholder="6-digit pincode" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="field-group">
+                                <label>Address <span class="req">*</span></label>
+                                <div class="field-wrap">
+                                    <i class="fas fa-map-marker-alt fi" style="top: 15px; transform: none;"></i>
+                                    <textarea name="address" id="address" placeholder="Full delivery address" required>{{ user.address }}</textarea>
+                                </div>
+                            </div>
+                            <div class="fields-grid-2">
+                                <div class="field-group" style="margin-bottom:0;">
+                                    <label>City <span class="req">*</span></label>
+                                    <div class="field-wrap">
+                                        <i class="fas fa-city fi"></i>
+                                        <input type="text" name="city" id="city" placeholder="City" required>
+                                    </div>
+                                </div>
+                                <div class="field-group" style="margin-bottom:0;">
+                                    <label>State <span class="req">*</span></label>
+                                    <div class="field-wrap">
+                                        <i class="fas fa-flag fi"></i>
+                                        <input type="text" name="state" id="state" placeholder="State" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="buy-card">
+                        <div class="buy-card-header">
+                            <div class="step-badge">3</div>
+                            <h5>Payment Method</h5>
+                        </div>
+                        <div class="buy-card-body">
+                            <div class="payment-options">
+                                <label class="payment-option" onclick="selectPayment(this)">
+                                    <input type="radio" name="payment_method" value="card" id="card_payment" onchange="togglePaymentForm()">
+                                    <div class="payment-icon pi-card">💳</div>
+                                    <div>
+                                        <div class="payment-label">Credit / Debit Card</div>
+                                        <div class="payment-sub">Visa, Mastercard, RuPay &amp; more</div>
+                                    </div>
+                                </label>
+                                <label class="payment-option" onclick="selectPayment(this)">
+                                    <input type="radio" name="payment_method" value="upi" id="upi_payment" onchange="togglePaymentForm()">
+                                    <div class="payment-icon pi-upi">📱</div>
+                                    <div>
+                                        <div class="payment-label">UPI</div>
+                                        <div class="payment-sub">GPay, PhonePe, Paytm, BHIM &amp; more</div>
+                                    </div>
+                                </label>
+                                <label class="payment-option" onclick="selectPayment(this)">
+                                    <input type="radio" name="payment_method" value="cash" id="cash_payment" onchange="togglePaymentForm()">
+                                    <div class="payment-icon pi-cash">💵</div>
+                                    <div>
+                                        <div class="payment-label">Cash on Delivery</div>
+                                        <div class="payment-sub">Pay when your order arrives</div>
+                                    </div>
+                                </label>
+                            </div>
+
+                            <!-- Card Form -->
+                            <div id="card_form" class="payment-subform">
+                                <p class="subform-title" style="font-size:13px; text-transform:uppercase; letter-spacing:1.5px; color:var(--muted); margin-bottom:16px;">Card Details</p>
+                                <div class="field-group">
+                                    <label>Card Number <span class="req">*</span></label>
+                                    <div class="field-wrap">
+                                        <i class="fas fa-credit-card fi"></i>
+                                        <input type="text" id="card_number" name="card_number" 
+                                               placeholder="1234 5678 9012 3456" maxlength="19"
+                                               inputmode="numeric" pattern="[0-9\s]*"
+                                               autocomplete="off"
+                                               style="width: 100%; padding: 12px 16px 12px 40px; border: 1px solid var(--border); 
+                                                      border-radius: 12px; font-size: 14px;">
+                                    </div>
+                                    <small id="cardNumberHint" style="color: var(--muted); font-size: 11px; margin-top: 4px; display: block;">16-digit card number</small>
+                                </div>
+                                <div class="field-group">
+                                    <label>Card Holder Name <span class="req">*</span></label>
+                                    <div class="field-wrap">
+                                        <i class="fas fa-user fi"></i>
+                                        <input type="text" id="card_name" name="card_name" placeholder="Name on card">
+                                    </div>
+                                </div>
+                                <div class="fields-grid-2" style="gap:16px;">
+                                    <div class="field-group" style="margin-bottom:0;">
+                                        <label>Expiry Date <span class="req">*</span></label>
+                                        <div class="field-wrap">
+                                            <i class="fas fa-calendar-alt fi"></i>
+                                            <input type="text" id="expiry" name="expiry" placeholder="MM/YY">
+                                        </div>
+                                    </div>
+                                    <div class="field-group" style="margin-bottom:0;">
+                                        <label>CVV <span class="req">*</span></label>
+                                        <div class="field-wrap">
+                                            <i class="fas fa-lock fi"></i>
+                                            <input type="password" id="cvv" name="cvv" placeholder="•••" maxlength="3">
+                                            <button type="button" id="toggleCvv" 
+                                                    style="position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+                                                           background: none; border: none; cursor: pointer; color: var(--muted);">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- UPI Form -->
+                            <div id="upi_form" class="payment-subform">
+                                <p class="subform-title" style="font-size:13px; text-transform:uppercase; letter-spacing:1.5px; color:var(--muted); margin-bottom:16px;">UPI Details</p>
+                                <div class="field-group" style="margin-bottom:0;">
+                                    <label>UPI ID <span class="req">*</span></label>
+                                    <div class="field-wrap">
+                                        <i class="fas fa-at fi"></i>
+                                        <input type="text" id="upi_id" name="upi_id" placeholder="username@bank">
+                                    </div>
+                                    <p style="font-size:12.5px;color:var(--muted);margin-top:6px;">e.g. example@okhdfcbank, user@paytm</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-place-order">
+                        <i class="fas fa-check-circle"></i> Place Order Now
+                    </button>
+                </form>
+            </div>
+
+            <!-- Order Summary -->
+            <div>
+                <div class="order-summary">
+                    <div class="os-header">
+                        <h5>Order Summary</h5>
+                    </div>
+                    <div class="os-body">
+                        <div class="os-product">
+                            <div class="os-product-img">
+                                {% if product.images.first %}
+                                    <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}">
+                                {% else %}
+                                    <div class="ph" style="width:100%; height:100%; background:linear-gradient(135deg,#fde8c8,#e8a870); display:flex; align-items:center; justify-content:center;">🐾</div>
+                                {% endif %}
+                            </div>
+                            <div>
+                                <div class="os-product-name">{{ product.name }}</div>
+                                <div class="os-product-qty">× {{ quantity }} item{{ quantity|pluralize }}</div>
+                            </div>
+                        </div>
+
+                        <div class="os-line">
+                            <span>Subtotal</span>
+                            <span>₹{{ subtotal|floatformat:2 }}</span>
+                        </div>
+                        <div class="os-line">
+                            <span>Tax (5%)</span>
+                            <span>₹{{ tax|floatformat:2 }}</span>
+                        </div>
+                        <div class="os-line">
+                            <span>Shipping</span>
+                            <span>{% if shipping > 0 %}₹{{ shipping|floatformat:2 }}{% else %}<span style="color:var(--sage);font-weight:700;">Free</span>{% endif %}</span>
+                        </div>
+
+                        <div class="os-divider"></div>
+
+                        <div class="os-total">
+                            <span class="lbl">Total</span>
+                            <span class="val">₹{{ total|floatformat:2 }}</span>
+                        </div>
+
+                        {% if subtotal < 500 %}
+                        <div class="shipping-nudge">
+                            <i class="fas fa-truck"></i>
+                            Add ₹{{ 500|add:subtotal|floatformat:0 }} more for <strong>free shipping!</strong>
+                        </div>
+                        {% endif %}
+
+                        <div style="margin-top: 20px; display: flex; flex-direction: column; gap: 8px;">
+                            <div style="display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted);">
+                                <i class="fas fa-shield-alt" style="color: var(--sage);"></i> Secure &amp; Encrypted Payment
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted);">
+                                <i class="fas fa-undo" style="color: var(--sage);"></i> Easy Returns Policy
+                            </div>
+                            <div style="display: flex; align-items: center; gap: 9px; font-size: 13px; color: var(--muted);">
+                                <i class="fas fa-truck" style="color: var(--sage);"></i> Fast Delivery
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+    function updateQuantity(change) {
+        const input = document.getElementById('quantity');
+        let newVal = parseInt(input.value) + change;
+        const maxVal = parseInt(input.max);
+        if (newVal >= 1 && newVal <= maxVal) {
+            input.value = newVal;
+            document.getElementById('quantityForm').submit();
+        }
+    }
+
+    function selectPayment(el) {
+        document.querySelectorAll('.payment-option').forEach(o => o.classList.remove('selected'));
+        el.classList.add('selected');
+    }
+
+    function togglePaymentForm() {
+        const isCard = document.getElementById('card_payment').checked;
+        const isUpi = document.getElementById('upi_payment').checked;
+        const cardForm = document.getElementById('card_form');
+        const upiForm = document.getElementById('upi_form');
+
+        cardForm.classList.toggle('visible', isCard);
+        upiForm.classList.toggle('visible', isUpi);
+
+        const cn = document.getElementById('card_number');
+        const cd = document.getElementById('card_name');
+        const ex = document.getElementById('expiry');
+        const cv = document.getElementById('cvv');
+        const ui = document.getElementById('upi_id');
+
+        if(cn) cn.required = isCard;
+        if(cd) cd.required = isCard;
+        if(ex) ex.required = isCard;
+        if(cv) cv.required = isCard;
+        if(ui) ui.required = isUpi;
+    }
+
+    // ==================== CARD NUMBER - NUMBERS ONLY ====================
+    const cardNumber = document.getElementById('card_number');
+    if (cardNumber) {
+        cardNumber.addEventListener('input', function() {
+            // Remove any non-digit characters - ONLY NUMBERS ALLOWED
+            let v = this.value.replace(/\D/g, '').slice(0, 16);
+            // Format with spaces every 4 digits
+            this.value = v.replace(/(\d{4})/g, '$1 ').trim();
+            
+            const hint = document.getElementById('cardNumberHint');
+            if (v.length === 16) {
+                hint.innerHTML = '✓ Valid card number';
+                hint.style.color = 'var(--sage)';
+            } else if (v.length > 0) {
+                hint.innerHTML = `${v.length}/16 digits`;
+                hint.style.color = '#f39c12';
+            } else {
+                hint.innerHTML = '16-digit card number';
+                hint.style.color = 'var(--muted)';
+            }
+        });
+        
+        // Prevent non-numeric key presses
+        cardNumber.addEventListener('keydown', function(e) {
+            // Allow: backspace, delete, tab, escape, enter, home, end, left, right, arrow keys
+            const allowedKeys = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'Home', 'End', 
+                                 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'];
+            if (allowedKeys.includes(e.key)) {
+                return;
+            }
+            // Allow Ctrl+A, Ctrl+C, Ctrl+V, Ctrl+X
+            if ((e.ctrlKey === true || e.metaKey === true) && 
+                (e.key === 'a' || e.key === 'c' || e.key === 'v' || e.key === 'x')) {
+                return;
+            }
+            // Prevent if not a number
+            if (isNaN(e.key) || e.key === ' ') {
+                e.preventDefault();
+            }
+        });
+        
+        // Handle paste event - extract only numbers
+        cardNumber.addEventListener('paste', function(e) {
+            e.preventDefault();
+            const pastedText = (e.clipboardData || window.clipboardData).getData('text');
+            const numbersOnly = pastedText.replace(/\D/g, '').slice(0, 16);
+            this.value = numbersOnly.replace(/(\d{4})/g, '$1 ').trim();
+            
+            const hint = document.getElementById('cardNumberHint');
+            if (numbersOnly.length === 16) {
+                hint.innerHTML = '✓ Valid card number';
+                hint.style.color = 'var(--sage)';
+            } else if (numbersOnly.length > 0) {
+                hint.innerHTML = `${numbersOnly.length}/16 digits`;
+                hint.style.color = '#f39c12';
+            } else {
+                hint.innerHTML = '16-digit card number';
+                hint.style.color = 'var(--muted)';
+            }
+        });
+    }
+
+    // Expiry formatting
+    const expiry = document.getElementById('expiry');
+    if (expiry) {
+        expiry.addEventListener('input', function() {
+            let v = this.value.replace(/\D/g, '').slice(0, 4);
+            if (v.length >= 2) v = v.slice(0, 2) + '/' + v.slice(2);
+            this.value = v;
+        });
+    }
+
+    function validateExpiry(expiryValue) {
+        if (!expiryValue) return false;
+        const parts = expiryValue.split('/');
+        if (parts.length !== 2) return false;
+        const month = parseInt(parts[0], 10);
+        const year = parseInt(parts[1], 10);
+        if (month < 1 || month > 12) return false;
+        const now = new Date();
+        const currentYear = now.getFullYear() % 100;
+        const currentMonth = now.getMonth() + 1;
+        if (year < currentYear) return false;
+        if (year === currentYear && month < currentMonth) return false;
+        return true;
+    }
+
+    // CVV handling - numbers only
+    const cvv = document.getElementById('cvv');
+    if (cvv) {
+        cvv.addEventListener('input', function() {
+            this.value = this.value.replace(/\D/g, '').slice(0, 3);
+        });
+    }
+
+    const toggleCvvBtn = document.getElementById('toggleCvv');
+    if (toggleCvvBtn) {
+        toggleCvvBtn.addEventListener('click', function() {
+            const cvvField = document.getElementById('cvv');
+            if (cvvField.type === 'password') {
+                cvvField.type = 'text';
+                this.innerHTML = '<i class="fas fa-eye-slash"></i>';
+            } else {
+                cvvField.type = 'password';
+                this.innerHTML = '<i class="fas fa-eye"></i>';
+            }
+        });
+    }
+
+    // Card holder name validation - letters and spaces only
+    const cardName = document.getElementById('card_name');
+    if (cardName) {
+        cardName.addEventListener('input', function() {
+            this.value = this.value.replace(/[^A-Za-z\s]/g, '');
+        });
+    }
+
+    // Form validation
+    document.getElementById('checkoutForm')?.addEventListener('submit', function(e) {
+        const paymentMethod = document.querySelector('input[name="payment_method"]:checked');
+        if (!paymentMethod) {
+            e.preventDefault();
+            alert('Please select a payment method');
+            return false;
+        }
+
+        const pincode = document.getElementById('pincode').value;
+        if (!/^\d{6}$/.test(pincode)) {
+            e.preventDefault();
+            alert('Please enter a valid 6-digit pincode');
+            return false;
+        }
+
+        const phone = document.getElementById('phone').value;
+        if (!/^\d{10}$/.test(phone)) {
+            e.preventDefault();
+            alert('Please enter a valid 10-digit phone number');
+            return false;
+        }
+
+        if (paymentMethod.value === 'card') {
+            const cardNum = document.getElementById('card_number').value.replace(/\s/g, '');
+            const cardHolder = document.getElementById('card_name').value.trim();
+            const expiryVal = document.getElementById('expiry').value;
+            const cvvVal = document.getElementById('cvv').value;
+
+            if (cardNum.length !== 16) {
+                e.preventDefault();
+                alert('Please enter a valid 16-digit card number');
+                return false;
+            }
+            if (!cardHolder || !/^[A-Za-z\s]+$/.test(cardHolder)) {
+                e.preventDefault();
+                alert('Please enter a valid card holder name (letters only)');
+                return false;
+            }
+            if (!validateExpiry(expiryVal)) {
+                e.preventDefault();
+                alert('Please enter a valid expiry date (MM/YY) that is in the future');
+                return false;
+            }
+            if (!cvvVal || cvvVal.length !== 3) {
+                e.preventDefault();
+                alert('Please enter a valid 3-digit CVV');
+                return false;
+            }
+        }
+
+        if (paymentMethod.value === 'upi') {
+            const upiId = document.getElementById('upi_id').value.trim();
+            if (!upiId || upiId.indexOf('@') === -1) {
+                e.preventDefault();
+                alert('Please enter a valid UPI ID (e.g., name@bank)');
+                return false;
+            }
+        }
+
+        return true;
+    });
+
+    document.addEventListener('DOMContentLoaded', function() {
+        togglePaymentForm();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+</script>
+
+{% endblock %}

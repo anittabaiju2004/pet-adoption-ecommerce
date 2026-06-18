@@ -1,0 +1,344 @@
+{% extends 'user/user_index.html' %}
+{% load static %}
+
+{% block content %}
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <!-- Page Header -->
+        <div style="text-align: center; margin-bottom: 40px;">
+            <p class="dash-section-label">Order Management</p>
+            <h2 class="dash-section-title" style="margin-bottom: 10px;">My <span>Orders</span></h2>
+            <p style="color: var(--muted); font-size: 14px;">Track and manage all your purchases in one place</p>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+            <div class="msg-alert" style="margin-bottom: 20px;">
+                <span>{{ message }}</span>
+                <button class="msg-close" onclick="this.parentElement.remove()">&times;</button>
+            </div>
+            {% endfor %}
+        {% endif %}
+
+        {% if orders %}
+        <div style="display: flex; flex-direction: column; gap: 24px;">
+            {% for order in orders %}
+
+            <!-- FIX 1: Added class="order-card" so JS hover and CSS selector both work -->
+            <div class="order-card" style="background: white; border-radius: 24px; border: 1px solid var(--border);
+                        overflow: hidden; box-shadow: var(--shadow);">
+
+                <!-- Order Header -->
+                <div style="padding: 20px 28px; background: var(--cream); border-bottom: 1px solid var(--border);">
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
+                        <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: center;">
+                            <div>
+                                <strong style="color: var(--charcoal); font-size: 16px;">
+                                    <i class="fas fa-receipt" style="color: var(--amber); margin-right: 8px;"></i>
+                                    Order #{{ order.order_number }}
+                                </strong>
+                            </div>
+                            <div>
+                                <i class="far fa-calendar-alt" style="color: var(--amber); margin-right: 6px;"></i>
+                                <small style="color: var(--muted);">{{ order.created_at|date:"d M Y" }}</small>
+                                <small style="color: var(--muted); margin-left: 4px;">{{ order.created_at|date:"h:i A" }}</small>
+                            </div>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 16px;">
+                            <!-- Status Badge -->
+                            <div>
+                                {% if order.order_status == 'pending' %}
+                                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+                                            background: #fff3e0; border-radius: 20px; color: #f39c12;">
+                                    <i class="fas fa-clock"></i>
+                                    <span style="font-weight: 500; font-size: 13px;">{{ order.get_order_status_display }}</span>
+                                </div>
+                                {% elif order.order_status == 'processing' %}
+                                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+                                            background: #e3f2fd; border-radius: 20px; color: #2196f3;">
+                                    <i class="fas fa-cog fa-spin"></i>
+                                    <span style="font-weight: 500; font-size: 13px;">{{ order.get_order_status_display }}</span>
+                                </div>
+                                {% elif order.order_status == 'confirmed' %}
+                                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+                                            background: #e8eaf6; border-radius: 20px; color: #3f51b5;">
+                                    <i class="fas fa-check-circle"></i>
+                                    <span style="font-weight: 500; font-size: 13px;">{{ order.get_order_status_display }}</span>
+                                </div>
+                                {% elif order.order_status == 'shipped' %}
+                                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+                                            background: #fff3e0; border-radius: 20px; color: #ff9800;">
+                                    <i class="fas fa-truck"></i>
+                                    <span style="font-weight: 500; font-size: 13px;">{{ order.get_order_status_display }}</span>
+                                </div>
+                                {% elif order.order_status == 'delivered' %}
+                                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+                                            background: #e8f5e9; border-radius: 20px; color: #7a9e7e;">
+                                    <i class="fas fa-check-double"></i>
+                                    <span style="font-weight: 500; font-size: 13px;">{{ order.get_order_status_display }}</span>
+                                </div>
+                                {% elif order.order_status == 'cancelled' %}
+                                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px;
+                                            background: #ffe5e5; border-radius: 20px; color: #e05555;">
+                                    <i class="fas fa-times-circle"></i>
+                                    <span style="font-weight: 500; font-size: 13px;">{{ order.get_order_status_display }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div style="font-size: 18px; font-weight: 700; color: var(--amber);">
+                                ₹{{ order.total_amount|floatformat:2 }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Order Body -->
+                <div style="padding: 24px 28px;">
+
+                    <!-- FIX 2: Progress Tracker — restructured so connector bar sits between icons correctly,
+                                added transition on .progress-fill via inline style,
+                                cancelled order gets red bar instead of amber -->
+                    {% if order.order_status != 'cancelled' %}
+                    <div style="margin-bottom: 28px;">
+                        <!-- Step icons row -->
+                        <div class="order-progress-steps" data-order-status="{{ order.order_status }}" style="display: flex; justify-content: space-between; position: relative; margin-bottom: 8px;">
+
+                            <!-- Connector bar sits behind icons using absolute positioning -->
+                            <div style="position: absolute; top: 16px; left: 5%; right: 5%; height: 4px; background: var(--border); border-radius: 2px; z-index: 0;">
+                                {% if order.order_status == 'pending' %}
+                                <div class="progress-fill" data-width="10%" style="background: var(--amber); height: 4px; border-radius: 2px; width: 0; transition: width 0.8s ease;"></div>
+                                {% elif order.order_status == 'processing' %}
+                                <div class="progress-fill" data-width="35%" style="background: var(--amber); height: 4px; border-radius: 2px; width: 0; transition: width 0.8s ease;"></div>
+                                {% elif order.order_status == 'confirmed' %}
+                                <div class="progress-fill" data-width="60%" style="background: var(--amber); height: 4px; border-radius: 2px; width: 0; transition: width 0.8s ease;"></div>
+                                {% elif order.order_status == 'shipped' %}
+                                <div class="progress-fill" data-width="82%" style="background: var(--amber); height: 4px; border-radius: 2px; width: 0; transition: width 0.8s ease;"></div>
+                                {% elif order.order_status == 'delivered' %}
+                                <div class="progress-fill" data-width="100%" style="background: var(--amber); height: 4px; border-radius: 2px; width: 0; transition: width 0.8s ease;"></div>
+                                {% endif %}
+                            </div>
+
+                            <!-- Step: Order Placed -->
+                            <div style="text-align: center; flex: 1; position: relative; z-index: 1;">
+                                <div class="step-circle placed" style="width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 6px;
+                                    background: var(--border);">
+                                    <i class="fas fa-shopping-cart" style="color: white; font-size: 14px;"></i>
+                                </div>
+                                <div style="font-size: 11px; color: var(--muted);">Order Placed</div>
+                            </div>
+
+                            <!-- Step: Processing -->
+                            <div style="text-align: center; flex: 1; position: relative; z-index: 1;">
+                                <div class="step-circle processing" style="width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 6px;
+                                    background: var(--border);">
+                                    <i class="fas fa-cog" style="color: white; font-size: 14px;"></i>
+                                </div>
+                                <div style="font-size: 11px; color: var(--muted);">Processing</div>
+                            </div>
+
+                            <!-- Step: Confirmed -->
+                            <div style="text-align: center; flex: 1; position: relative; z-index: 1;">
+                                <div class="step-circle confirmed" style="width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 6px;
+                                    background: var(--border);">
+                                    <i class="fas fa-check-circle" style="color: white; font-size: 14px;"></i>
+                                </div>
+                                <div style="font-size: 11px; color: var(--muted);">Confirmed</div>
+                            </div>
+
+                            <!-- Step: Shipped -->
+                            <div style="text-align: center; flex: 1; position: relative; z-index: 1;">
+                                <div class="step-circle shipped" style="width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 6px;
+                                    background: var(--border);">
+                                    <i class="fas fa-truck" style="color: white; font-size: 14px;"></i>
+                                </div>
+                                <div style="font-size: 11px; color: var(--muted);">Shipped</div>
+                            </div>
+
+                            <!-- Step: Delivered -->
+                            <div style="text-align: center; flex: 1; position: relative; z-index: 1;">
+                                <div class="step-circle delivered" style="width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; margin-bottom: 6px;
+                                    background: var(--border);">
+                                    <i class="fas fa-home" style="color: white; font-size: 14px;"></i>
+                                </div>
+                                <div style="font-size: 11px; color: var(--muted);">Delivered</div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    {% else %}
+                    <!-- FIX 3: Cancelled order — show red cancelled banner instead of a misleading progress bar -->
+                    <div style="margin-bottom: 28px; background: #fff0f0; border: 1px solid #ffd5d5; border-radius: 12px; padding: 14px 18px; display: flex; align-items: center; gap: 10px;">
+                        <i class="fas fa-times-circle" style="color: #e05555; font-size: 18px;"></i>
+                        <span style="color: #e05555; font-weight: 500; font-size: 14px;">This order has been cancelled.</span>
+                    </div>
+                    {% endif %}
+
+                    <!-- Order Items -->
+                    <div style="margin-bottom: 24px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+                            <strong style="color: var(--charcoal);">
+                                <i class="fas fa-box" style="color: var(--amber); margin-right: 8px;"></i>
+                                Order Items
+                            </strong>
+                            <span style="color: var(--muted); font-size: 12px;">{{ order.items.count }} item(s)</span>
+                        </div>
+                        <div style="background: var(--cream); border-radius: 12px; padding: 16px;">
+                            {% for item in order.items.all|slice:":3" %}
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border);">
+                                <div>
+                                    <span style="color: var(--charcoal); font-weight: 500;">{{ item.product.name }}</span>
+                                    <small style="color: var(--muted); display: block; font-size: 12px;">x{{ item.quantity }}</small>
+                                </div>
+                                <span style="color: var(--brown); font-weight: 500;">₹{{ item.subtotal|floatformat:2 }}</span>
+                            </div>
+                            {% endfor %}
+                            {% if order.items.count > 3 %}
+                            <div style="padding-top: 8px; text-align: center;">
+                                <small style="color: var(--amber);">
+                                    <i class="fas fa-plus-circle"></i> and {{ order.items.count|add:"-3" }} more item(s)
+                                </small>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Payment & Actions -->
+                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px;">
+                        <div style="display: flex; gap: 24px; flex-wrap: wrap;">
+                            <div>
+                                <i class="fas fa-credit-card" style="color: var(--amber); margin-right: 6px;"></i>
+                                <span style="color: var(--muted); font-size: 13px;">Payment:</span>
+                                <strong style="color: var(--charcoal); font-size: 13px; margin-left: 6px;">
+                                    {% if order.payment_method == 'card' %}
+                                        Credit/Debit Card
+                                    {% elif order.payment_method == 'upi' %}
+                                        UPI
+                                    {% else %}
+                                        Cash on Delivery
+                                    {% endif %}
+                                </strong>
+                            </div>
+                            {% if order.payment_status %}
+                            <div style="display: flex; align-items: center; gap: 8px;">
+                                <i class="fas fa-wallet" style="color: var(--amber); font-size: 13px;"></i>
+                                <span style="color: var(--muted); font-size: 13px;">Payment Status:</span>
+                                {% if order.payment_status == 'paid' or order.payment_status == 'completed' %}
+                                <div style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px;
+                                            background: #e8f5e9; border-radius: 20px; color: #4caf50;">
+                                    <i class="fas fa-check-circle" style="font-size: 11px;"></i>
+                                    <span style="font-weight: 600; font-size: 12px;">{{ order.get_payment_status_display }}</span>
+                                </div>
+                                {% elif order.payment_status == 'failed' %}
+                                <div style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px;
+                                            background: #ffe5e5; border-radius: 20px; color: #e05555;">
+                                    <i class="fas fa-times-circle" style="font-size: 11px;"></i>
+                                    <span style="font-weight: 600; font-size: 12px;">{{ order.get_payment_status_display }}</span>
+                                </div>
+                                {% elif order.payment_status == 'refunded' %}
+                                <div style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px;
+                                            background: #e8eaf6; border-radius: 20px; color: #3f51b5;">
+                                    <i class="fas fa-rotate-left" style="font-size: 11px;"></i>
+                                    <span style="font-weight: 600; font-size: 12px;">{{ order.get_payment_status_display }}</span>
+                                </div>
+                                {% else %}
+                                <div style="display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px;
+                                            background: #fff3e0; border-radius: 20px; color: #f39c12;">
+                                    <i class="fas fa-hourglass-half" style="font-size: 11px;"></i>
+                                    <span style="font-weight: 600; font-size: 12px;">{{ order.get_payment_status_display }}</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div>
+                            <a href="{% url 'order_detail' order.id %}"
+                               style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+                                      background: white; border: 1px solid var(--border); border-radius: 10px;
+                                      color: var(--charcoal); text-decoration: none; font-size: 13px; font-weight: 500;
+                                      transition: all 0.2s;">
+                                <i class="fas fa-eye"></i>
+                                View Order Details
+                                <i class="fas fa-arrow-right" style="font-size: 11px;"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        {% else %}
+        <!-- Empty State -->
+        <div style="text-align: center; padding: 80px 20px; background: white; border-radius: 24px; border: 1px solid var(--border);">
+            <i class="fas fa-box-open" style="font-size: 64px; color: var(--muted); margin-bottom: 20px;"></i>
+            <h3 style="color: var(--charcoal); margin-bottom: 12px;">No Orders Yet</h3>
+            <p style="color: var(--muted); margin-bottom: 24px;">You haven't placed any orders yet. Start shopping to see your orders here!</p>
+            <a href="{% url 'user_product_list' %}"
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px;
+                      background: var(--amber); color: white; text-decoration: none; border-radius: 12px;
+                      font-weight: 600; transition: all 0.2s;">
+                <i class="fas fa-shopping-bag"></i>
+                Start Shopping
+            </a>
+        </div>
+        {% endif %}
+
+    </div>
+</div>
+
+<style>
+    .order-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .order-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg) !important;
+    }
+
+    a[href*="order_detail"]:hover {
+        background: var(--cream) !important;
+        transform: translateX(4px);
+        border-color: var(--amber) !important;
+    }
+
+/* Progress Tracker Step Circles */
+    .order-progress-steps[data-order-status="pending"] .step-circle.placed,
+    .order-progress-steps[data-order-status="processing"] .step-circle.placed,
+    .order-progress-steps[data-order-status="processing"] .step-circle.processing,
+    .order-progress-steps[data-order-status="confirmed"] .step-circle.placed,
+    .order-progress-steps[data-order-status="confirmed"] .step-circle.processing,
+    .order-progress-steps[data-order-status="confirmed"] .step-circle.confirmed,
+    .order-progress-steps[data-order-status="shipped"] .step-circle.placed,
+    .order-progress-steps[data-order-status="shipped"] .step-circle.processing,
+    .order-progress-steps[data-order-status="shipped"] .step-circle.confirmed,
+    .order-progress-steps[data-order-status="shipped"] .step-circle.shipped,
+    .order-progress-steps[data-order-status="delivered"] .step-circle.placed,
+    .order-progress-steps[data-order-status="delivered"] .step-circle.processing,
+    .order-progress-steps[data-order-status="delivered"] .step-circle.confirmed,
+    .order-progress-steps[data-order-status="delivered"] .step-circle.shipped,
+    .order-progress-steps[data-order-status="delivered"] .step-circle.delivered {
+        background: var(--amber) !important;
+    }
+
+    @media (max-width: 768px) {
+        .order-card > div:first-child > div {
+            flex-direction: column;
+            align-items: flex-start !important;
+        }
+    }
+</style>
+
+<script>
+    // FIX 5: Progress bar animation — read target width from data-width, then apply after short delay
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.progress-fill').forEach(function (bar) {
+            var target = bar.getAttribute('data-width');
+            setTimeout(function () {
+                bar.style.width = target;
+            }, 150);
+        });
+    });
+</script>
+{% endblock %}

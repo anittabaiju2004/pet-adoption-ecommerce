@@ -1,0 +1,337 @@
+{% extends "user/user_index.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <div style="max-width: 600px; margin: 0 auto;">
+            <!-- Page Header -->
+            <div style="text-align: center; margin-bottom: 40px;">
+                <p class="dash-section-label">Account Settings</p>
+                <h2 class="dash-section-title" style="margin-bottom: 10px;">Edit <span>Profile</span></h2>
+                <p style="color: var(--muted); font-size: 14px;">Update your personal information and profile photo</p>
+            </div>
+
+            <!-- Edit Profile Card -->
+            <div style="background: white; border-radius: 24px; border: 1px solid var(--border); 
+                        box-shadow: var(--shadow); overflow: hidden;">
+                
+                <div style="padding: 32px 28px;">
+                    <form method="POST" enctype="multipart/form-data" id="profileForm">
+                        {% csrf_token %}
+
+                        <!-- Current Profile Photo Display -->
+                        {% if user.photo %}
+                        <div style="text-align: center; margin-bottom: 28px;">
+                            <div style="position: relative; display: inline-block;">
+                                <img src="{{ user.photo.url }}" alt="{{ user.name }}" 
+                                     style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover;
+                                            border: 3px solid var(--amber); padding: 2px;">
+                                <div style="position: absolute; bottom: 0; right: 0; background: var(--amber); 
+                                            border-radius: 50%; width: 28px; height: 28px; display: flex;
+                                            align-items: center; justify-content: center; border: 2px solid white;">
+                                    <i class="fas fa-camera" style="color: white; font-size: 12px;"></i>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                        <!-- Name -->
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                <i class="fas fa-user" style="color: var(--amber); margin-right: 8px;"></i>
+                                Full Name *
+                            </label>
+                            <input type="text" name="name" value="{{ user.name }}" 
+                                   style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                          border-radius: 12px; font-size: 14px; transition: all 0.2s;
+                                          font-family: 'DM Sans', sans-serif;"
+                                   required>
+                        </div>
+
+                        <!-- Email -->
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                <i class="fas fa-envelope" style="color: var(--amber); margin-right: 8px;"></i>
+                                Email Address *
+                            </label>
+                            <input type="email" name="email" value="{{ user.email }}" 
+                                   style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                          border-radius: 12px; font-size: 14px; transition: all 0.2s;
+                                          font-family: 'DM Sans', sans-serif;"
+                                   required>
+                            <small style="color: var(--muted); font-size: 12px; margin-top: 4px; display: block;">
+                                Your email will be used for order confirmations and notifications
+                            </small>
+                        </div>
+
+                        <!-- Phone -->
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                <i class="fas fa-phone" style="color: var(--amber); margin-right: 8px;"></i>
+                                Phone Number *
+                            </label>
+                            <input type="tel" name="phone" value="{{ user.phone }}" 
+                                   style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                          border-radius: 12px; font-size: 14px; transition: all 0.2s;
+                                          font-family: 'DM Sans', sans-serif;"
+                                   pattern="[6-9]\d{9}"
+                                   title="Please enter a valid 10-digit Indian mobile number"
+                                   required>
+                            <small style="color: var(--muted); font-size: 12px; margin-top: 4px; display: block;">
+                                Enter a valid 10-digit mobile number
+                            </small>
+                        </div>
+
+                        <!-- Address -->
+                        <div style="margin-bottom: 20px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                <i class="fas fa-map-marker-alt" style="color: var(--amber); margin-right: 8px;"></i>
+                                Address *
+                            </label>
+                            <textarea name="address" rows="3" 
+                                      style="width: 100%; padding: 12px 16px; border: 1px solid var(--border); 
+                                             border-radius: 12px; font-size: 14px; transition: all 0.2s;
+                                             font-family: 'DM Sans', sans-serif; resize: vertical;"
+                                      required>{{ user.address }}</textarea>
+                            <small style="color: var(--muted); font-size: 12px; margin-top: 4px; display: block;">
+                                Your complete address including street, city, and state
+                            </small>
+                        </div>
+
+                        <!-- Profile Photo Upload -->
+                        <div style="margin-bottom: 28px;">
+                            <label style="display: block; margin-bottom: 8px; font-weight: 500; color: var(--charcoal); font-size: 14px;">
+                                <i class="fas fa-camera" style="color: var(--amber); margin-right: 8px;"></i>
+                                Profile Photo
+                            </label>
+                            <div style="border: 2px dashed var(--border); border-radius: 12px; padding: 20px; 
+                                        text-align: center; background: var(--cream); transition: all 0.2s;
+                                        cursor: pointer;" id="uploadArea">
+                                <input type="file" name="photo" id="photoInput" style="display: none;" accept="image/*">
+                                <i class="fas fa-cloud-upload-alt" style="font-size: 32px; color: var(--amber); margin-bottom: 8px;"></i>
+                                <p style="color: var(--muted); font-size: 14px; margin: 0;">
+                                    <strong style="color: var(--amber);">Click to upload</strong> or drag and drop
+                                </p>
+                                <p style="color: var(--muted); font-size: 12px; margin: 8px 0 0 0;">
+                                    PNG, JPG, JPEG (Max. 2MB)
+                                </p>
+                                <div id="fileName" style="margin-top: 8px; font-size: 12px; color: var(--sage); display: none;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Update Button -->
+                        <button type="submit" id="updateBtn"
+                                style="width: 100%; padding: 14px; background: var(--amber); color: white;
+                                       border: none; border-radius: 12px; font-weight: 600; font-size: 15px;
+                                       font-family: 'DM Sans', sans-serif; cursor: pointer;
+                                       transition: all 0.2s; box-shadow: 0 4px 12px rgba(232,149,74,0.3);">
+                            <i class="fas fa-save" style="margin-right: 8px;"></i>
+                            Update Profile
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Additional Info -->
+                <div style="border-top: 1px solid var(--border); padding: 20px 28px; background: var(--cream);">
+                    <div style="display: flex; align-items: flex-start; gap: 12px;">
+                        <i class="fas fa-shield-alt" style="color: var(--amber); font-size: 18px;"></i>
+                        <div>
+                            <p style="color: var(--charcoal); font-size: 13px; margin: 0 0 4px 0;">
+                                <strong>Privacy Note:</strong>
+                            </p>
+                            <p style="color: var(--muted); font-size: 12px; margin: 0;">
+                                Your information is kept secure and will only be used for order processing and communication.
+                                <a href="#" style="color: var(--amber); text-decoration: none;">Learn more</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <div style="display: flex; justify-content: space-between; margin-top: 24px;">
+                <a href="{% url 'user_profile' %}" 
+                   style="color: var(--muted); text-decoration: none; font-size: 14px;
+                          display: inline-flex; align-items: center; gap: 6px;
+                          transition: color 0.2s;">
+                    <i class="fas fa-arrow-left"></i> Back to Profile
+                </a>
+                <a href="{% url 'change_password' %}" 
+                   style="color: var(--amber); text-decoration: none; font-size: 14px;
+                          display: inline-flex; align-items: center; gap: 6px;
+                          transition: color 0.2s;">
+                    Change Password <i class="fas fa-key"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Input focus styles */
+    input:focus, textarea:focus {
+        border-color: var(--amber) !important;
+        box-shadow: 0 0 0 3px rgba(232,149,74,0.1);
+        outline: none;
+    }
+    
+    /* Button hover effect */
+    #updateBtn:hover {
+        background: var(--amber-dark) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(232,149,74,0.4);
+    }
+    
+    /* Upload area hover effect */
+    #uploadArea:hover {
+        border-color: var(--amber) !important;
+        background: rgba(232,149,74,0.05);
+        transform: translateY(-2px);
+        transition: all 0.2s;
+    }
+    
+    /* Navigation links hover */
+    a[href*="user_profile"]:hover,
+    a[href*="change_password"]:hover {
+        color: var(--amber-dark) !important;
+        transform: translateX(3px);
+        transition: all 0.2s;
+    }
+    
+    /* Responsive adjustments */
+    @media (max-width: 640px) {
+        .ci > div > div {
+            padding: 0 16px;
+        }
+        
+        a[href*="change_password"] {
+            font-size: 12px;
+        }
+    }
+</style>
+
+<script>
+    // File upload handling
+    document.addEventListener('DOMContentLoaded', function() {
+        const uploadArea = document.getElementById('uploadArea');
+        const photoInput = document.getElementById('photoInput');
+        const fileName = document.getElementById('fileName');
+        
+        // Click to upload
+        uploadArea.addEventListener('click', function() {
+            photoInput.click();
+        });
+        
+        // Handle file selection
+        photoInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                // Validate file type
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Please select a valid image file (PNG, JPG, JPEG)');
+                    photoInput.value = '';
+                    fileName.style.display = 'none';
+                    return;
+                }
+                
+                // Validate file size (2MB)
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('File size must be less than 2MB');
+                    photoInput.value = '';
+                    fileName.style.display = 'none';
+                    return;
+                }
+                
+                // Display file name
+                fileName.textContent = `Selected: ${file.name}`;
+                fileName.style.display = 'block';
+            } else {
+                fileName.style.display = 'none';
+            }
+        });
+        
+        // Drag and drop
+        uploadArea.addEventListener('dragover', function(e) {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'var(--amber)';
+            uploadArea.style.background = 'rgba(232,149,74,0.05)';
+        });
+        
+        uploadArea.addEventListener('dragleave', function(e) {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'var(--border)';
+            uploadArea.style.background = 'var(--cream)';
+        });
+        
+        uploadArea.addEventListener('drop', function(e) {
+            e.preventDefault();
+            uploadArea.style.borderColor = 'var(--border)';
+            uploadArea.style.background = 'var(--cream)';
+            
+            const file = e.dataTransfer.files[0];
+            if (file) {
+                // Validate file type
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png'];
+                if (!validTypes.includes(file.type)) {
+                    alert('Please select a valid image file (PNG, JPG, JPEG)');
+                    return;
+                }
+                
+                // Validate file size
+                if (file.size > 2 * 1024 * 1024) {
+                    alert('File size must be less than 2MB');
+                    return;
+                }
+                
+                photoInput.files = e.dataTransfer.files;
+                fileName.textContent = `Selected: ${file.name}`;
+                fileName.style.display = 'block';
+            }
+        });
+    });
+    
+    // Form validation
+    document.getElementById('profileForm')?.addEventListener('submit', function(e) {
+        const name = document.querySelector('input[name="name"]').value.trim();
+        const email = document.querySelector('input[name="email"]').value.trim();
+        const phone = document.querySelector('input[name="phone"]').value.trim();
+        const address = document.querySelector('textarea[name="address"]').value.trim();
+        
+        // Validate name
+        if (name.length < 3) {
+            e.preventDefault();
+            alert('Name must be at least 3 characters long');
+            return false;
+        }
+        
+        // Validate email
+        const emailRegex = /^[^\s@]+@([^\s@]+\.)+[^\s@]+$/;
+        if (!emailRegex.test(email)) {
+            e.preventDefault();
+            alert('Please enter a valid email address');
+            return false;
+        }
+        
+        // Validate phone (Indian format)
+        const phoneRegex = /^[6-9]\d{9}$/;
+        if (!phoneRegex.test(phone)) {
+            e.preventDefault();
+            alert('Please enter a valid 10-digit Indian mobile number starting with 6,7,8, or 9');
+            return false;
+        }
+        
+        // Validate address
+        if (address.length < 10) {
+            e.preventDefault();
+            alert('Please enter a complete address (minimum 10 characters)');
+            return false;
+        }
+        
+        return true;
+    });
+</script>
+
+{% endblock %}

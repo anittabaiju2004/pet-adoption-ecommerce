@@ -1,0 +1,379 @@
+{% extends "user/user_index.html" %}
+{% load static %}
+
+{% block content %}
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <!-- Page Header -->
+        <div style="text-align: center; margin-bottom: 40px;">
+            <p class="dash-section-label">Your Favorites</p>
+            <h2 class="dash-section-title" style="margin-bottom: 10px;">
+                Pet <span>Wishlist</span>
+                {% if wishlist %}
+                <span style="display: inline-block; background: var(--amber); color: white; 
+                             font-size: 14px; padding: 4px 12px; border-radius: 30px; 
+                             margin-left: 12px; vertical-align: middle;">
+                    {{ wishlist|length }} Pet{{ wishlist|length|pluralize }}
+                </span>
+                {% endif %}
+            </h2>
+            <p style="color: var(--muted); font-size: 14px;">Pets you've saved for adoption consideration</p>
+        </div>
+
+        <!-- Messages/Alerts -->
+        {% if messages %}
+            {% for message in messages %}
+            <div class="msg-alert" style="margin-bottom: 20px;">
+                <span>{{ message }}</span>
+                <button class="msg-close" onclick="this.parentElement.remove()">&times;</button>
+            </div>
+            {% endfor %}
+        {% endif %}
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 28px;">
+            {% for item in wishlist %}
+            <div style="background: white; border-radius: 20px; border: 1px solid var(--border); 
+                        overflow: hidden; transition: all 0.3s; box-shadow: var(--shadow);
+                        position: relative;">
+                
+                <!-- Pet Image with Badges -->
+                <div style="position: relative; overflow: hidden; height: 240px; cursor: pointer;"
+                     onclick="openModal('{{ item.pet.images.first.image.url|escapejs }}')">
+                    {% with item.pet.images.first as img %}
+                        {% if img %}
+                            <img src="{{ img.image.url }}" alt="{{ item.pet.name }}"
+                                 style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.3s;">
+                        {% else %}
+                            <div style="width: 100%; height: 100%; background: var(--cream); 
+                                        display: flex; align-items: center; justify-content: center;
+                                        flex-direction: column;">
+                                <i class="fas fa-dog" style="font-size: 48px; color: var(--muted);"></i>
+                                <p style="color: var(--muted); margin-top: 12px;">No image available</p>
+                            </div>
+                        {% endif %}
+                    {% endwith %}
+                    
+                    <!-- Heart Badge -->
+                    <div style="position: absolute; top: 16px; right: 16px; background: white; 
+                                width: 40px; height: 40px; border-radius: 50%; display: flex;
+                                align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                        <i class="fas fa-heart" style="color: var(--amber); font-size: 20px;"></i>
+                    </div>
+                    
+                    <!-- Adoption Status Badge -->
+                    {% if item.pet.is_adopted %}
+                    <div style="position: absolute; top: 16px; left: 16px; background: rgba(122,158,126,0.9); 
+                                padding: 4px 12px; border-radius: 20px; backdrop-filter: blur(4px);">
+                        <span style="color: white; font-size: 12px; font-weight: 500;">
+                            <i class="fas fa-check-circle"></i> Adopted
+                        </span>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Vaccination Badge -->
+                    {% if item.pet.vaccinated %}
+                    <div style="position: absolute; bottom: 16px; right: 16px; background: rgba(33,150,243,0.9); 
+                                padding: 4px 12px; border-radius: 20px; backdrop-filter: blur(4px);">
+                        <span style="color: white; font-size: 11px; font-weight: 500;">
+                            <i class="fas fa-syringe"></i> Vaccinated
+                        </span>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Pet Type Badge -->
+                    <div style="position: absolute; bottom: 16px; left: 16px; background: rgba(0,0,0,0.7); 
+                                padding: 4px 12px; border-radius: 20px; backdrop-filter: blur(4px);">
+                        <span style="color: white; font-size: 12px; font-weight: 500;">
+                            <i class="fas {% if item.pet.pet_type == 'dog' %}fa-dog{% else %}fa-cat{% endif %}"></i>
+                            {{ item.pet.get_pet_type_display|default:"Pet" }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div style="padding: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px;">
+                        <h3 style="font-family: 'Playfair Display', serif; font-size: 1.3rem; 
+                                   color: var(--charcoal); margin: 0;">
+                            {{ item.pet.name }}
+                        </h3>
+                        {% if item.pet.price %}
+                        <div style="background: var(--amber); color: white; padding: 4px 12px; 
+                                    border-radius: 20px; font-size: 13px; font-weight: 600;">
+                            ₹{{ item.pet.price }}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Pet Details -->
+                    <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <i class="fas fa-paw" style="color: var(--amber); font-size: 12px;"></i>
+                            <span style="color: var(--muted); font-size: 12px;">{{ item.pet.breed|default:"Mixed Breed" }}</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <i class="fas fa-calendar-alt" style="color: var(--amber); font-size: 12px;"></i>
+                            <span style="color: var(--muted); font-size: 12px;">{{ item.pet.age }} years</span>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 4px;">
+                            <i class="fas fa-venus-mars" style="color: var(--amber); font-size: 12px;"></i>
+                            <span style="color: var(--muted); font-size: 12px;">{{ item.pet.get_gender_display }}</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Additional Details -->
+                    <div style="background: var(--cream); border-radius: 12px; padding: 12px; margin-bottom: 16px;">
+                        {% if item.pet.vaccinated %}
+                        <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 6px;">
+                            <i class="fas fa-check-circle" style="color: var(--sage); font-size: 12px;"></i>
+                            <span style="color: var(--charcoal); font-size: 12px;">
+                                <strong>Vaccinated</strong> 
+                                {% if item.pet.vaccination_date %}
+                                - {{ item.pet.vaccination_date|date:"d M Y" }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        {% endif %}
+                        {% if item.pet.food %}
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <i class="fas fa-utensils" style="color: var(--amber); font-size: 12px;"></i>
+                            <span style="color: var(--charcoal); font-size: 12px;">
+                                <strong>Food:</strong> {{ item.pet.food }}
+                            </span>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <p style="color: var(--muted); font-size: 13px; line-height: 1.6; margin-bottom: 16px;">
+                        {{ item.pet.description|truncatechars:100 }}
+                    </p>
+                    
+                    <!-- Action Buttons -->
+                    <div style="display: flex; flex-direction: column; gap: 10px;">
+                        <a href="{% url 'pet_detail' item.pet.id %}" 
+                           style="display: flex; align-items: center; justify-content: center; gap: 8px;
+                                  padding: 10px; background: var(--amber); color: white; 
+                                  text-decoration: none; border-radius: 10px; font-weight: 600;
+                                  font-size: 14px; transition: all 0.2s;">
+                            <i class="fas fa-eye"></i>
+                            View Details
+                        </a>
+                        <a href="{% url 'pet_remove_from_wishlist' item.pet.id %}"
+                           onclick="return confirm('Are you sure you want to remove {{ item.pet.name|escapejs }} from your wishlist?')"
+                           style="display: flex; align-items: center; justify-content: center; gap: 8px;
+                                  padding: 10px; background: white; border: 1px solid var(--border);
+                                  color: #e05555; text-decoration: none; border-radius: 10px;
+                                  font-weight: 500; font-size: 14px; transition: all 0.2s;">
+                            <i class="fas fa-heart-broken"></i>
+                            Remove from Wishlist
+                        </a>
+                    </div>
+                </div>
+                
+                <div style="padding: 12px 20px; background: var(--cream); border-top: 1px solid var(--border);">
+                    <small style="color: var(--muted); display: flex; align-items: center; gap: 6px;">
+                        <i class="far fa-clock"></i>
+                        Added on: {{ item.created_at|date:"F d, Y" }}
+                    </small>
+                </div>
+            </div>
+            {% empty %}
+            <!-- Empty State -->
+            <div style="grid-column: 1 / -1; text-align: center; padding: 80px 20px; 
+                        background: white; border-radius: 24px; border: 1px solid var(--border);">
+                <i class="fas fa-heart-broken" style="font-size: 64px; color: var(--muted); margin-bottom: 20px;"></i>
+                <h3 style="color: var(--charcoal); margin-bottom: 12px;">Your Wishlist is Empty</h3>
+                <p style="color: var(--muted); margin-bottom: 24px;">
+                    Browse our adorable pets and save your favorites to your wishlist!
+                </p>
+                <a href="{% url 'pet_list' %}" 
+                   style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px;
+                          background: var(--amber); color: white; text-decoration: none; border-radius: 12px;
+                          font-weight: 600; transition: all 0.2s;">
+                    <i class="fas fa-search"></i>
+                    Browse Pets
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Back to Dashboard Link -->
+        {% if wishlist %}
+        <div style="margin-top: 40px; text-align: center;">
+            <a href="{% url 'user_index' %}" 
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+                      background: white; border: 1px solid var(--border); border-radius: 10px;
+                      color: var(--charcoal); text-decoration: none; font-size: 14px; font-weight: 500;
+                      transition: all 0.2s;">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Image Modal -->
+<div id="imageModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; 
+                            background: rgba(0,0,0,0.9); z-index: 9999; align-items: center; 
+                            justify-content: center; cursor: pointer;">
+    <div style="position: relative; max-width: 90%; max-height: 90%;">
+        <img id="modalImage" src="" alt="Pet image" style="max-width: 100%; max-height: 90vh; object-fit: contain;">
+        <button onclick="closeModal()" 
+                style="position: absolute; top: -40px; right: 0; background: none; border: none; 
+                       color: white; font-size: 30px; cursor: pointer; transition: all 0.2s;
+                       width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;">
+            &times;
+        </button>
+    </div>
+</div>
+
+<style>
+    /* Card hover effects */
+    .pet-card:hover {
+        transform: translateY(-8px);
+        box-shadow: var(--shadow-lg) !important;
+        transition: all 0.3s;
+    }
+    
+    .pet-card:hover img {
+        transform: scale(1.05);
+        transition: transform 0.3s;
+    }
+    
+    /* Button hover effects */
+    a[href*="pet_detail"]:hover {
+        background: var(--amber-dark) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(232,149,74,0.3);
+    }
+    
+    a[href*="pet_remove_from_wishlist"]:hover {
+        background: #ffe5e5 !important;
+        border-color: #e05555 !important;
+        color: #c0392b !important;
+        transform: translateY(-2px);
+    }
+    
+    /* Modal animations */
+    #imageModal {
+        animation: fadeIn 0.3s ease;
+    }
+    
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    
+    /* Badge hover effects */
+    .badge-icon {
+        transition: transform 0.2s;
+    }
+    
+    .badge-icon:hover {
+        transform: scale(1.05);
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .wishlist-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .pet-image {
+            height: 200px !important;
+        }
+        
+        .card-footer {
+            padding: 12px !important;
+        }
+    }
+    
+    /* Message alert styling */
+    .msg-alert {
+        background: #fff8ec;
+        border: 1px solid #f5c478;
+        border-radius: 8px;
+        padding: 12px 18px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 14px;
+        color: var(--brown);
+    }
+    
+    .msg-close {
+        background: none;
+        border: none;
+        font-size: 20px;
+        cursor: pointer;
+        color: var(--muted);
+        transition: color 0.2s;
+    }
+    
+    .msg-close:hover {
+        color: var(--amber);
+    }
+</style>
+
+<script>
+    // Open image modal
+    function openModal(imageUrl) {
+        const modal = document.getElementById('imageModal');
+        const modalImage = document.getElementById('modalImage');
+        if (imageUrl) {
+            modalImage.src = imageUrl;
+            modal.style.display = 'flex';
+            // Prevent body scroll
+            document.body.style.overflow = 'hidden';
+        }
+    }
+    
+    // Close modal
+    function closeModal() {
+        const modal = document.getElementById('imageModal');
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto';
+    }
+    
+    // Close modal on click outside
+    document.getElementById('imageModal')?.addEventListener('click', function(event) {
+        if (event.target === this) {
+            closeModal();
+        }
+    });
+    
+    // Close modal on escape key
+    document.addEventListener('keydown', function(event) {
+        if (event.key === 'Escape') {
+            closeModal();
+        }
+    });
+    
+    // Auto-hide messages after 5 seconds
+    setTimeout(function() {
+        const messages = document.querySelectorAll('.msg-alert');
+        messages.forEach(function(msg) {
+            setTimeout(function() {
+                msg.style.opacity = '0';
+                msg.style.transition = 'opacity 0.3s';
+                setTimeout(function() {
+                    msg.remove();
+                }, 300);
+            }, 5000);
+        });
+    }, 100);
+    
+    // Add hover effect to pet cards
+    document.querySelectorAll('.pet-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-8px)';
+            this.style.boxShadow = 'var(--shadow-lg)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'var(--shadow)';
+        });
+    });
+</script>
+{% endblock %}

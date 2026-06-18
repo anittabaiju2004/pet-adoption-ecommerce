@@ -1,0 +1,350 @@
+{% extends "user/user_index.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <!-- Page Header -->
+        <div style="text-align: center; margin-bottom: 48px;">
+            <p class="dash-section-label">What Pet Parents Say</p>
+            <h2 class="dash-section-title" style="margin-bottom: 10px;">
+                Customer <span>Reviews</span>
+                {% if feedbacks %}
+                <span style="display: inline-block; background: var(--amber); color: white; 
+                             font-size: 14px; padding: 4px 12px; border-radius: 30px; 
+                             margin-left: 12px; vertical-align: middle;">
+                    {{ feedbacks|length }} Review{{ feedbacks|length|pluralize }}
+                </span>
+                {% endif %}
+            </h2>
+            <p style="color: var(--muted); font-size: 14px;">
+                See what our community says about their adoption experiences and pet care journey
+            </p>
+        </div>
+
+        <!-- Rating Summary (if there are feedbacks) -->
+        {% if feedbacks %}
+<div style="background: white; border-radius: 20px; border: 1px solid var(--border); 
+            padding: 24px; margin-bottom: 40px; text-align: center;">
+    
+    <div style="display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap;">
+        
+        <!-- Average -->
+        <div>
+            <div style="font-size: 48px; font-weight: 700; color: var(--amber);">
+                {{ avg_rating }}
+            </div>
+            <div style="color: var(--muted); font-size: 14px;">Average Rating</div>
+        </div>
+
+        <!-- Stars -->
+        <div>
+            <div style="margin-bottom: 8px;">
+                {% for i in "12345"|make_list %}
+                    {% if forloop.counter <= avg_rating|floatformat:0 %}
+                        <i class="fas fa-star" style="color: #ffc107; font-size: 20px;"></i>
+                    {% else %}
+                        <i class="far fa-star" style="color: #ffc107; font-size: 20px;"></i>
+                    {% endif %}
+                {% endfor %}
+            </div>
+            <div style="color: var(--muted); font-size: 13px;">
+                Based on {{ total_reviews }} review{{ total_reviews|pluralize }}
+            </div>
+        </div>
+
+        <!-- Button -->
+        <div>
+            <a href="{% url 'add_feedback' %}" 
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 24px;
+                      background: var(--amber); color: white; text-decoration: none; border-radius: 10px;
+                      font-weight: 600;">
+                <i class="fas fa-pen"></i>
+                Write a Review
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endif %}
+
+        <!-- Reviews Grid -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 28px;">
+            {% for f in feedbacks %}
+            <div style="background: white; border-radius: 20px; border: 1px solid var(--border); 
+                        overflow: hidden; transition: all 0.3s; box-shadow: var(--shadow);">
+                
+                <div style="padding: 24px;">
+                    <!-- User Info -->
+                    <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                        {% if f.user.profile_photo %}
+                        <img src="{{ f.user.profile_photo.url }}" alt="{{ f.user.name }}"
+                             style="width: 56px; height: 56px; border-radius: 50%; object-fit: cover;
+                                    border: 2px solid var(--amber);">
+                        {% else %}
+                        <div style="width: 56px; height: 56px; background: var(--cream); border-radius: 50%;
+                                    display: flex; align-items: center; justify-content: center;
+                                    border: 2px solid var(--amber);">
+                            <i class="fas fa-user" style="color: var(--amber); font-size: 24px;"></i>
+                        </div>
+                        {% endif %}
+                        <div>
+                            <h6 style="margin: 0; color: var(--charcoal); font-weight: 600; font-size: 16px;">
+                                {{ f.user.name }}
+                            </h6>
+                            <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+                                <small style="color: var(--muted); font-size: 12px;">
+                                    <i class="far fa-calendar-alt"></i> {{ f.created_at|date:"d M Y" }}
+                                </small>
+                                {% if f.user.verified %}
+                                <span style="background: #e8f5e9; color: var(--sage); padding: 2px 8px; 
+                                            border-radius: 20px; font-size: 10px; font-weight: 600;">
+                                    <i class="fas fa-check-circle"></i> Verified
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Star Rating -->
+                    <div style="margin-bottom: 16px;">
+                        {% for i in "12345"|make_list %}
+                            {% if forloop.counter <= f.rating %}
+                                <i class="fas fa-star" style="color: #ffc107; font-size: 16px;"></i>
+                            {% else %}
+                                <i class="far fa-star" style="color: #ffc107; font-size: 16px;"></i>
+                            {% endif %}
+                        {% endfor %}
+                        <span style="margin-left: 8px; color: var(--muted); font-size: 13px; font-weight: 500;">
+                            {{ f.rating }}/5
+                        </span>
+                    </div>
+
+                    <!-- Message -->
+                    <p style="color: var(--charcoal); font-size: 14px; line-height: 1.7; margin-bottom: 16px;">
+                        "{{ f.message }}"
+                    </p>
+
+                    <!-- Admin Reply -->
+                    {% if f.reply %}
+                    <div style="background: var(--cream); border-radius: 12px; padding: 14px; 
+                                border-left: 3px solid var(--amber); margin-top: 12px;">
+                        <div style="display: flex; align-items: flex-start; gap: 10px;">
+                            <i class="fas fa-reply" style="color: var(--amber); font-size: 14px; margin-top: 2px;"></i>
+                            <div>
+                                <div style="color: var(--muted); font-size: 11px; margin-bottom: 6px;">
+                                    <strong>PetNest Team Response</strong>
+                                    {% if f.replied_at %}
+                                    <span> · {{ f.replied_at|date:"d M Y" }}</span>
+                                    {% endif %}
+                                </div>
+                                <p style="margin: 0; color: var(--charcoal); font-size: 13px; line-height: 1.5;">
+                                    {{ f.reply }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Helpful Section -->
+                    <div style="margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border);
+                                display: flex; align-items: center; gap: 16px;">
+                        <button onclick="markHelpful(parseInt('{{ f.id }}'))" 
+                                style="background: none; border: none; color: var(--muted); 
+                                       font-size: 12px; cursor: pointer; transition: color 0.2s;
+                                       display: flex; align-items: center; gap: 4px;">
+                            <i class="far fa-thumbs-up"></i> Helpful
+                        </button>
+                        <span style="color: var(--muted); font-size: 12px;">
+                            <i class="far fa-clock"></i> {{ f.created_at|timesince }} ago
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <!-- Empty State -->
+            <div style="grid-column: 1 / -1; text-align: center; padding: 80px 20px; 
+                        background: white; border-radius: 24px; border: 1px solid var(--border);">
+                <i class="fas fa-comment-dots" style="font-size: 64px; color: var(--muted); margin-bottom: 20px;"></i>
+                <h3 style="color: var(--charcoal); margin-bottom: 12px;">No Reviews Yet</h3>
+                <p style="color: var(--muted); margin-bottom: 24px;">
+                    Be the first to share your experience with PetNest!
+                </p>
+                <a href="{% url 'add_feedback' %}" 
+                   style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 28px;
+                          background: var(--amber); color: white; text-decoration: none; border-radius: 12px;
+                          font-weight: 600; transition: all 0.2s;">
+                    <i class="fas fa-pen"></i>
+                    Write Your Review
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Back to Dashboard Link -->
+        <div style="margin-top: 48px; text-align: center;">
+            <a href="{% url 'user_index' %}" 
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px;
+                      background: white; border: 1px solid var(--border); border-radius: 10px;
+                      color: var(--charcoal); text-decoration: none; font-size: 14px; font-weight: 500;
+                      transition: all 0.2s;">
+                <i class="fas fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Card hover effects */
+    .review-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg) !important;
+        transition: all 0.3s;
+    }
+    
+    /* Helpful button hover */
+    .helpful-btn:hover {
+        color: var(--amber) !important;
+        transform: translateY(-2px);
+    }
+    
+    /* Write review button hover */
+    a[href*="add_feedback"]:hover {
+        background: var(--amber-dark) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(232,149,74,0.3);
+    }
+    
+    /* Back button hover */
+    a[href*="user_index"]:hover {
+        background: var(--cream) !important;
+        transform: translateY(-2px);
+        border-color: var(--amber) !important;
+    }
+    
+    /* Star rating animation */
+    .fa-star, .far.fa-star {
+        transition: transform 0.2s;
+    }
+    
+    .fa-star:hover, .far.fa-star:hover {
+        transform: scale(1.1);
+    }
+    
+    /* Verified badge */
+    .verified-badge {
+        animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.7; }
+        100% { opacity: 1; }
+    }
+    
+    /* Responsive design */
+    @media (max-width: 768px) {
+        .reviews-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .rating-summary {
+            flex-direction: column !important;
+            text-align: center;
+        }
+        
+        .review-card {
+            margin-bottom: 20px;
+        }
+    }
+    
+    /* Message animation */
+    .review-message {
+        position: relative;
+    }
+    
+    .review-message::before {
+        content: '"';
+        font-size: 40px;
+        color: var(--amber);
+        opacity: 0.3;
+        position: absolute;
+        top: -10px;
+        left: -5px;
+        font-family: serif;
+    }
+</style>
+
+<script>
+    // Mark review as helpful (placeholder function)
+    function markHelpful(feedbackId) {
+        // You can implement AJAX call here to mark review as helpful
+        console.log('Marked feedback ' + feedbackId + ' as helpful');
+        
+        // Show temporary notification
+        const btn = event.currentTarget;
+        const originalHTML = btn.innerHTML;
+        btn.innerHTML = '<i class="fas fa-check"></i> Thanks!';
+        btn.style.color = 'var(--sage)';
+        btn.disabled = true;
+        
+        setTimeout(() => {
+            btn.innerHTML = originalHTML;
+            btn.style.color = 'var(--muted)';
+            btn.disabled = false;
+        }, 2000);
+        
+        // You can uncomment this for actual AJAX implementation
+        /*
+        fetch(`/feedback/${feedbackId}/helpful/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                // Update helpful count
+                const countSpan = btn.nextElementSibling;
+                if (countSpan) {
+                    countSpan.textContent = data.helpful_count;
+                }
+            }
+        });
+        */
+    }
+    
+    // Animate stars on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        const stars = document.querySelectorAll('.fa-star, .far.fa-star');
+        stars.forEach((star, index) => {
+            setTimeout(() => {
+                star.style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    star.style.transform = 'scale(1)';
+                }, 200);
+            }, index * 50);
+        });
+        
+        // Auto-scroll to top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    
+    // Add hover effect to review cards
+    document.querySelectorAll('.review-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = 'var(--shadow-lg)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'var(--shadow)';
+        });
+    });
+</script>
+
+{% endblock %}

@@ -1,0 +1,304 @@
+{% extends "user/user_index.html" %}
+{% load static %}
+
+{% block content %}
+
+<div class="ci">
+    <div style="padding: 60px 0;">
+        <!-- Page Header -->
+        <div style="text-align: center; margin-bottom: 40px;">
+            <p class="dash-section-label">Your Reviews</p>
+            <h2 class="dash-section-title" style="margin-bottom: 10px;">My <span>Feedbacks</span></h2>
+            <p style="color: var(--muted); font-size: 14px;">View all your reviews and responses from our team</p>
+        </div>
+
+        <!-- Feedbacks Card -->
+        <div style="background: white; border-radius: 24px; border: 1px solid var(--border); 
+                    box-shadow: var(--shadow); overflow: hidden;">
+            
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: var(--charcoal); border-bottom: 2px solid var(--amber);">
+                            <th style="padding: 18px 20px; text-align: left; color: white; font-weight: 600; font-size: 14px;">
+                                <i class="fas fa-comment" style="margin-right: 8px;"></i>Message
+                            </th>
+                            <th style="padding: 18px 20px; text-align: left; color: white; font-weight: 600; font-size: 14px;">
+                                <i class="fas fa-star" style="margin-right: 8px;"></i>Rating
+                            </th>
+                            <th style="padding: 18px 20px; text-align: left; color: white; font-weight: 600; font-size: 14px;">
+                                <i class="fas fa-reply" style="margin-right: 8px;"></i>Reply
+                            </th>
+                            <th style="padding: 18px 20px; text-align: left; color: white; font-weight: 600; font-size: 14px;">
+                                <i class="fas fa-calendar-alt" style="margin-right: 8px;"></i>Date
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in feedbacks %}
+                        <tr style="border-bottom: 1px solid var(--border); transition: background 0.2s;">
+                            <td style="padding: 20px;">
+                                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                                    <div style="width: 36px; height: 36px; background: var(--cream); border-radius: 50%;
+                                                display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                        <i class="fas fa-user" style="color: var(--amber); font-size: 14px;"></i>
+                                    </div>
+                                    <div style="flex: 1;">
+                                        <p style="color: var(--charcoal); margin: 0 0 4px 0; font-size: 14px; line-height: 1.5;">
+                                            {{ f.message }}
+                                        </p>
+                                        <small style="color: var(--muted); font-size: 11px;">
+                                            <i class="far fa-clock"></i> 
+                                            {{ f.created_at|date:"d M Y, h:i A" }}
+                                        </small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td style="padding: 20px;">
+                                <div style="display: flex; align-items: center; gap: 4px;">
+                                    {% with rating=f.rating %}
+                                        {% for i in "12345"|make_list %}
+                                            {% if forloop.counter <= rating %}
+                                                <i class="fas fa-star" style="color: #ffc107; font-size: 16px;"></i>
+                                            {% else %}
+                                                <i class="far fa-star" style="color: #ffc107; font-size: 16px;"></i>
+                                            {% endif %}
+                                        {% endfor %}
+                                        <span style="margin-left: 8px; color: var(--charcoal); font-weight: 500; font-size: 14px;">
+                                            {{ rating }}/5
+                                        </span>
+                                    {% endwith %}
+                                </div>
+                            </td>
+                            <td style="padding: 20px;">
+                                {% if f.reply %}
+                                <div style="background: var(--cream); border-radius: 12px; padding: 12px; border-left: 3px solid var(--amber);">
+                                    <div style="display: flex; align-items: flex-start; gap: 8px;">
+                                        <i class="fas fa-reply-all" style="color: var(--amber); font-size: 12px; margin-top: 2px;"></i>
+                                        <div>
+                                            <p style="color: var(--charcoal); margin: 0 0 4px 0; font-size: 13px; line-height: 1.5;">
+                                                {{ f.reply }}
+                                            </p>
+                                            {% if f.replied_at %}
+                                            <small style="color: var(--muted); font-size: 10px;">
+                                                Replied on {{ f.replied_at|date:"d M Y" }}
+                                            </small>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% else %}
+                                <div style="display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; 
+                                            background: #f5f5f5; border-radius: 20px;">
+                                    <i class="fas fa-hourglass-half" style="color: var(--muted); font-size: 12px;"></i>
+                                    <span style="color: var(--muted); font-size: 13px;">Awaiting reply</span>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td style="padding: 20px;">
+                                <div style="text-align: left;">
+                                    <div style="color: var(--brown); font-size: 13px; font-weight: 500;">
+                                        {{ f.created_at|date:"d M Y" }}
+                                    </div>
+                                    <small style="color: var(--muted); font-size: 11px;">
+                                        {{ f.created_at|date:"h:i A" }}
+                                    </small>
+                                </div>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" style="padding: 60px 20px; text-align: center;">
+                                <div style="text-align: center;">
+                                    <i class="fas fa-comment-dots" style="font-size: 48px; color: var(--muted); margin-bottom: 16px;"></i>
+                                    <h3 style="color: var(--charcoal); font-size: 20px; margin-bottom: 8px;">No Feedbacks Yet</h3>
+                                    <p style="color: var(--muted); font-size: 14px; margin-bottom: 24px;">
+                                        You haven't submitted any feedback. Share your experience with us!
+                                    </p>
+                                    <a href="{% url 'add_feedback' %}" 
+                                       style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px;
+                                              background: var(--amber); color: white; text-decoration: none; border-radius: 10px;
+                                              font-weight: 600; transition: all 0.2s;">
+                                        <i class="fas fa-plus-circle"></i>
+                                        Write a Feedback
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Feedback Statistics (if there are feedbacks) -->
+        {% if feedbacks %}
+<div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 32px;">
+
+    <!-- Total -->
+    <div style="background: white; border-radius: 16px; border: 1px solid var(--border); padding: 20px; text-align: center;">
+        <div style="background: #fff3e0; width: 48px; height: 48px; border-radius: 12px; 
+                    display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+            <i class="fas fa-chart-line" style="color: var(--amber); font-size: 24px;"></i>
+        </div>
+        <h4 style="color: var(--charcoal); font-size: 24px; margin: 0;">
+            {{ total_feedbacks }}
+        </h4>
+        <p style="color: var(--muted); font-size: 13px;">Total Feedbacks</p>
+    </div>
+
+    <!-- Replied -->
+    <div style="background: white; border-radius: 16px; border: 1px solid var(--border); padding: 20px; text-align: center;">
+        <div style="background: #e8f5e9; width: 48px; height: 48px; border-radius: 12px; 
+                    display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+            <i class="fas fa-reply-all" style="color: #7a9e7e; font-size: 24px;"></i>
+        </div>
+        <h4 style="color: var(--charcoal); font-size: 24px;">
+            {{ replied_count }}
+        </h4>
+        <p style="color: var(--muted); font-size: 13px;">Replied</p>
+    </div>
+
+    <!-- Pending -->
+    <div style="background: white; border-radius: 16px; border: 1px solid var(--border); padding: 20px; text-align: center;">
+        <div style="background: #ffe5e5; width: 48px; height: 48px; border-radius: 12px; 
+                    display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+            <i class="fas fa-hourglass-half" style="color: #e05555; font-size: 24px;"></i>
+        </div>
+        <h4 style="color: var(--charcoal); font-size: 24px;">
+            {{ pending_count }}
+        </h4>
+        <p style="color: var(--muted); font-size: 13px;">Awaiting Reply</p>
+    </div>
+
+    <!-- Average Rating -->
+    <div style="background: white; border-radius: 16px; border: 1px solid var(--border); padding: 20px; text-align: center;">
+        <div style="background: #e3f2fd; width: 48px; height: 48px; border-radius: 12px; 
+                    display: flex; align-items: center; justify-content: center; margin: 0 auto 12px;">
+            <i class="fas fa-star" style="color: #ffc107; font-size: 24px;"></i>
+        </div>
+        <h4 style="color: var(--charcoal); font-size: 24px;">
+            {{ avg_rating }}
+        </h4>
+        <p style="color: var(--muted); font-size: 13px;">Average Rating</p>
+    </div>
+
+</div>
+{% endif %}
+        <!-- Quick Actions -->
+        <div style="margin-top: 32px; text-align: center;">
+            <a href="{% url 'add_feedback' %}" 
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px;
+                      background: var(--amber); color: white; text-decoration: none; border-radius: 12px;
+                      font-weight: 600; font-size: 14px; transition: all 0.2s;
+                      box-shadow: 0 2px 8px rgba(232,149,74,0.3);">
+                <i class="fas fa-plus-circle"></i>
+                Write New Feedback
+            </a>
+            <a href="{% url 'user_index' %}" 
+               style="display: inline-flex; align-items: center; gap: 8px; padding: 12px 24px; margin-left: 12px;
+                      background: white; border: 1px solid var(--border); border-radius: 12px;
+                      color: var(--charcoal); text-decoration: none; font-weight: 500; font-size: 14px;
+                      transition: all 0.2s;">
+                <i class="fas fa-home"></i>
+                Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Table row hover effect */
+    tbody tr:hover {
+        background: var(--cream);
+        transition: background 0.2s;
+    }
+    
+    /* Quick action buttons hover effect */
+    a[href*="add_feedback"]:hover {
+        background: var(--amber-dark) !important;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(232,149,74,0.4);
+    }
+    
+    a[href*="user_index"]:hover {
+        background: var(--cream) !important;
+        transform: translateY(-2px);
+    }
+    
+    /* Reply section animation */
+    .reply-section {
+        transition: all 0.3s;
+    }
+    
+    /* Rating stars animation */
+    .fa-star, .far.fa-star {
+        transition: transform 0.2s;
+    }
+    
+    .fa-star:hover, .far.fa-star:hover {
+        transform: scale(1.1);
+    }
+    
+    /* Responsive design */
+    @media (max-width: 968px) {
+        .stats-grid {
+            grid-template-columns: repeat(2, 1fr) !important;
+        }
+        
+        table td, table th {
+            padding: 12px !important;
+        }
+        
+        td div[style*="display: flex"] {
+            flex-direction: column;
+        }
+    }
+    
+    @media (max-width: 640px) {
+        .stats-grid {
+            grid-template-columns: 1fr !important;
+        }
+        
+        .quick-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .quick-actions a {
+            margin: 0 !important;
+        }
+    }
+</style>
+
+<script>
+    // Add hover effect for statistics cards
+    document.querySelectorAll('.stats-card').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'translateY(-4px)';
+            this.style.boxShadow = 'var(--shadow-lg)';
+            this.style.transition = 'all 0.3s';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        });
+    });
+    
+    // Animate stars on page load
+    document.addEventListener('DOMContentLoaded', function() {
+        const stars = document.querySelectorAll('.fa-star, .far.fa-star');
+        stars.forEach((star, index) => {
+            setTimeout(() => {
+                star.style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    star.style.transform = 'scale(1)';
+                }, 200);
+            }, index * 50);
+        });
+    });
+</script>
+
+{% endblock %}
